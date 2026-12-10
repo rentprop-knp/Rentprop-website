@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentProp - Find Rent Own</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#12356b}
+header{background:#073b83;color:white;padding:18px;text-align:center}
+header h1{margin:0;font-size:32px}
+nav{background:#ff7900;padding:13px;text-align:center}
+nav a{color:white;text-decoration:none;margin:8px;font-weight:bold}
+.hero{text-align:center;padding:35px 15px;background:white}
+.hero h2{font-size:28px}
+.search{padding:15px;background:#073b83;text-align:center}
+input,select,button{padding:12px;margin:5px;border:1px solid #ddd;border-radius:6px}
+button{background:#ff7900;color:white;border:0;font-weight:bold}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px}
+.card{background:white;padding:22px;text-align:center;border-radius:10px;box-shadow:0 2px 8px #ddd}
+footer{background:#073b83;color:white;text-align:center;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>RentProp</h1>
+<p>Find • Rent • Own</p>
+<p>Your Property Rental Partner</p>
+</header>
+<nav>
+<a href="#">Home</a>
+<a href="#property">Properties</a>
+<a href="#contact">Contact</a>
+</nav>
+<section class="hero">
+<h2>अपनी पसंद की प्रॉपर्टी खोजें</h2>
+<p>पूरे भारत में किराये की प्रॉपर्टी खोजने का आसान तरीका।</p>
+</section>
+<section class="search">
+<input placeholder="City / Locality / PIN Code">
+<select>
+<option>सभी प्रॉपर्टी</option>
+<option>Room</option>
+<option>Flat</option>
+<option>House</option>
+<option>Shop</option>
+<option>Office</option>
+<option>Plot</option>
+</select>
+<button>Search</button>
+</section>
+<h2 style="text-align:center" id="property">Property Categories</h2>
+<section class="categories">
+<div class="card">🏠<h3>House</h3></div>
+<div class="card">🏢<h3>Flat</h3></div>
+<div class="card">🛏️<h3>Room</h3></div>
+<div class="card">🏪<h3>Shop</h3></div>
+<div class="card">🏬<h3>Office</h3></div>
+<div class="card">📍<h3>Plot / Land</h3></div>
+</section>
+<section class="hero">
+<h2>अपनी Property किराये पर दें</h2>
+<button>Post Your Property</button>
+</section>
+<footer id="contact">
+<h3>RentProp</h3>
+<p>Find • Rent • Own</p>
+<p>Contact: rentpropknp@gmail.com</p>
+<p>© 2026 RentProp</p>
+</footer>
+</body>
+</html>
