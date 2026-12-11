@@ -148,7 +148,7 @@ Property Categories
 <section class="panel" id="register">
 
 <h2>RentProp Registration / Login</h2>
-
+<div id="recaptcha-container"></div>
 <select id="role">
 <option value="">Select Account Type</option>
 <option value="Owner">Owner / मकान मालिक</option>
@@ -290,12 +290,12 @@ document.getElementById("status").innerText="OTP भेजा जा रहा �
 if(!window.recaptchaVerifier){
 window.recaptchaVerifier =
 new firebase.auth.RecaptchaVerifier(
-document.getElementById("register"),
+"recaptcha-container",
 {size:"invisible"}
 );
-}
 
 await window.recaptchaVerifier.render();
+}{
 
 confirmationResult =
 await auth.signInWithPhoneNumber("+91"+phone,
