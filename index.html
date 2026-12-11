@@ -4,44 +4,122 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RentProp - Find Rent Own</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#12356b}
-header{background:#073b83;color:white;padding:18px;text-align:center}
-header h1{margin:0;font-size:32px}
-nav{background:#ff7900;padding:13px;text-align:center}
-nav a{color:white;text-decoration:none;margin:8px;font-weight:bold}
-.hero{text-align:center;padding:35px 15px;background:white}
-.hero h2{font-size:28px}
-.search{padding:15px;background:#073b83;text-align:center}
-input,select,button{padding:12px;margin:5px;border:1px solid #ddd;border-radius:6px}
-button{background:#ff7900;color:white;border:0;font-weight:bold}
-.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px}
-.card{background:white;padding:22px;text-align:center;border-radius:10px;box-shadow:0 2px 8px #ddd}
-footer{background:#073b83;color:white;text-align:center;padding:25px}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6fa;
+ color:#12356b
+}
+header{
+ background:#073b83;
+ color:white;
+ padding:18px;
+ text-align:center
+}
+header h1{margin:5px}
+.logo{width:60px;height:60px;object-fit:contain}
+nav{
+ background:#ff7900;
+ padding:14px;
+ text-align:center
+}
+nav a{
+ color:white;
+ text-decoration:none;
+ margin:8px;
+ font-weight:bold
+}
+.hero{
+ text-align:center;
+ padding:30px 15px;
+ background:white
+}
+.search{
+ padding:15px;
+ background:#073b83;
+ text-align:center
+}
+input,select,button{
+ padding:12px;
+ margin:5px;
+ border:1px solid #ddd;
+ border-radius:6px;
+ width:90%;
+ max-width:350px
+}
+button{
+ background:#ff7900;
+ color:white;
+ border:0;
+ font-weight:bold;
+ cursor:pointer
+}
+.categories{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+ padding:18px
+}
+.card{
+ background:white;
+ padding:20px;
+ text-align:center;
+ border-radius:10px;
+ box-shadow:0 2px 8px #ddd
+}
+.panel{
+ background:white;
+ margin:18px auto;
+ padding:20px;
+ max-width:500px;
+ border-radius:10px;
+ box-shadow:0 2px 8px #ddd
+}
+.hidden{display:none}
+footer{
+ background:#073b83;
+ color:white;
+ text-align:center;
+ padding:25px
+}
+#status{color:green;text-align:center}
+.property-card{
+ background:white;
+ margin:12px;
+ padding:15px;
+ border-radius:10px
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<img src="./rentprop-logo.png"
-alt="RentProp Logo"
-style="width:60px;height:60px;object-fit:contain;">
+<img src="./rentprop-logo.png" class="logo" alt="RentProp Logo">
+<h1>RentProp</h1>
 <p>Find • Rent • Own</p>
 <p>Your Property Rental Partner</p>
 </header>
+
 <nav>
 <a href="#">Home</a>
 <a href="#property">Properties</a>
+<a href="#register">Register / Login</a>
 <a href="#contact">Contact</a>
 </nav>
+
 <section class="hero">
 <h2>अपनी पसंद की प्रॉपर्टी खोजें</h2>
 <p>पूरे भारत में किराये की प्रॉपर्टी खोजने का आसान तरीका।</p>
 </section>
+
 <section class="search">
-<input placeholder="City / Locality / PIN Code">
-<select>
-<option>सभी प्रॉपर्टी</option>
+<input id="searchCity" placeholder="City / Locality / PIN Code">
+<select id="searchType">
+<option value="">सभी प्रॉपर्टी</option>
 <option>Room</option>
 <option>Flat</option>
 <option>House</option>
@@ -49,9 +127,13 @@ style="width:60px;height:60px;object-fit:contain;">
 <option>Office</option>
 <option>Plot</option>
 </select>
-<button>Search</button>
+<button onclick="searchProperties()">Search</button>
 </section>
-<h2 style="text-align:center" id="property">Property Categories</h2>
+
+<h2 style="text-align:center" id="property">
+Property Categories
+</h2>
+
 <section class="categories">
 <div class="card">🏠<h3>House</h3></div>
 <div class="card">🏢<h3>Flat</h3></div>
@@ -60,15 +142,456 @@ style="width:60px;height:60px;object-fit:contain;">
 <div class="card">🏬<h3>Office</h3></div>
 <div class="card">📍<h3>Plot / Land</h3></div>
 </section>
-<section class="hero">
-<h2>अपनी Property किराये पर दें</h2>
-<button>Post Your Property</button>
+
+<!-- Registration -->
+
+<section class="panel" id="register">
+
+<h2>RentProp Registration / Login</h2>
+
+<select id="role">
+<option value="">Select Account Type</option>
+<option value="Owner">Owner / मकान मालिक</option>
+<option value="Dealer">Dealer / प्रॉपर्टी डीलर</option>
+<option value="Tenant">Tenant / किरायेदार</option>
+</select>
+
+<input id="name" placeholder="पूरा नाम">
+
+<input id="phone" type="tel"
+placeholder="मोबाइल नंबर 10 अंक">
+
+<button onclick="sendOTP()">Send OTP</button>
+
+<div id="otpSection" class="hidden">
+
+<input id="otp" placeholder="6 Digit OTP">
+
+<button onclick="verifyOTP()">Verify OTP</button>
+
+</div>
+
+<p id="status"></p>
+
 </section>
+
+<!-- Dashboard -->
+
+<section class="panel hidden" id="dashboard">
+
+<h2>My Dashboard</h2>
+
+<p id="welcome"></p>
+
+<button onclick="showPostForm()">
+Post Your Property
+</button>
+
+<button onclick="logout()">Logout</button>
+
+</section>
+
+<!-- Property Form -->
+
+<section class="panel hidden" id="postForm">
+
+<h2>Post Your Property</h2>
+
+<input id="propertyTitle" placeholder="Property Title">
+
+<select id="propertyType">
+<option value="">Property Type</option>
+<option>Room</option>
+<option>Flat</option>
+<option>House</option>
+<option>Shop</option>
+<option>Office</option>
+<option>Plot</option>
+<option>Commercial Property</option>
+</select>
+
+<input id="propertyCity" placeholder="City">
+
+<input id="propertyAddress" placeholder="पूरा पता">
+
+<input id="rent" type="number" placeholder="Monthly Rent">
+
+<input id="deposit" type="number" placeholder="Security Deposit">
+
+<input id="bhk" placeholder="BHK (यदि लागू हो)">
+
+<textarea id="description"
+placeholder="Property Description"
+style="width:90%;height:100px;padding:12px"></textarea>
+
+<button onclick="postProperty()">Submit Property</button>
+
+<p id="postStatus"></p>
+
+</section>
+
+<h2 style="text-align:center">Available Properties</h2>
+
+<div id="propertyList"></div>
+
 <footer id="contact">
 <h3>RentProp</h3>
 <p>Find • Rent • Own</p>
 <p>Contact: rentpropknp@gmail.com</p>
 <p>© 2026 RentProp</p>
 </footer>
+
+<!-- Firebase SDK -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+
+// अपनी Firebase Configuration यहाँ डालें
+
+const firebaseConfig = {
+apiKey: "YOUR_API_KEY",
+authDomain: "YOUR_AUTH_DOMAIN",
+projectId: "YOUR_PROJECT_ID",
+storageBucket: "YOUR_STORAGE_BUCKET",
+messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+appId: "YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let confirmationResult = null;
+let currentUser = null;
+let currentProfile = null;
+
+// Send OTP
+
+window.sendOTP = async function(){
+
+const role = document.getElementById("role").value;
+const name = document.getElementById("name").value.trim();
+const phone = document.getElementById("phone").value.trim();
+
+if(!role || !name || !/^[6-9]\d{9}$/.test(phone)){
+alert("कृपया सही नाम, अकाउंट टाइप और मोबाइल नंबर भरें।");
+return;
+}
+
+try{
+
+document.getElementById("status").innerText="OTP भेजा जा रहा है...";
+
+if(!window.recaptchaVerifier){
+window.recaptchaVerifier =
+new firebase.auth.RecaptchaVerifier(
+document.getElementById("register"),
+{size:"invisible"}
+);
+}
+
+await window.recaptchaVerifier.render();
+
+confirmationResult =
+await auth.signInWithPhoneNumber("+91"+phone,
+window.recaptchaVerifier);
+
+document.getElementById("otpSection").classList.remove("hidden");
+
+document.getElementById("status").innerText=
+"OTP भेज दिया गया है।";
+
+}catch(error){
+
+document.getElementById("status").innerText=
+error.message;
+
+if(window.recaptchaVerifier){
+window.recaptchaVerifier.clear();
+window.recaptchaVerifier=null;
+}
+
+}
+
+};
+
+// Verify OTP
+
+window.verifyOTP = async function(){
+
+const code = document.getElementById("otp").value.trim();
+
+if(!confirmationResult || !code){
+alert("OTP दर्ज करें।");
+return;
+}
+
+try{
+
+const result = await confirmationResult.confirm(code);
+
+currentUser = result.user;
+
+const profile = {
+name:document.getElementById("name").value.trim(),
+phone:currentUser.phoneNumber,
+role:document.getElementById("role").value,
+uid:currentUser.uid,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+};
+
+await db.collection("users")
+.doc(currentUser.uid)
+.set(profile,{merge:true});
+
+currentProfile=profile;
+
+document.getElementById("register").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+
+document.getElementById("welcome").innerText=
+"Welcome "+profile.name+" ("+profile.role+")";
+
+document.getElementById("status").innerText=
+"Registration Successful!";
+
+}catch(error){
+
+document.getElementById("status").innerText=
+"गलत OTP या समस्या: "+error.message;
+
+}
+
+};
+
+// Dashboard
+
+window.showPostForm = function(){
+
+if(!currentProfile ||
+(currentProfile.role!=="Owner" &&
+currentProfile.role!=="Dealer")){
+alert("Property Post करने की अनुमति केवल Owner और Dealer को है।");
+return;
+}
+
+document.getElementById("postForm").classList.remove("hidden");
+
+};
+
+// Post Property
+
+window.postProperty = async function(){
+
+if(!currentUser ||
+!currentProfile ||
+(currentProfile.role!=="Owner" &&
+currentProfile.role!=="Dealer")){
+alert("पहले Owner या Dealer के रूप में Login करें।");
+return;
+}
+
+const title=document.getElementById("propertyTitle").value.trim();
+const type=document.getElementById("propertyType").value;
+const city=document.getElementById("propertyCity").value.trim();
+const address=document.getElementById("propertyAddress").value.trim();
+const rent=Number(document.getElementById("rent").value);
+const deposit=Number(document.getElementById("deposit").value);
+const bhk=document.getElementById("bhk").value.trim();
+const description=document.getElementById("description").value.trim();
+
+if(!title || !type || !city || !address || !rent){
+alert("कृपया जरूरी जानकारी भरें।");
+return;
+}
+
+try{
+
+await db.collection("properties").add({
+
+title,
+type,
+city,
+address,
+rent,
+deposit,
+bhk,
+description,
+ownerName:currentProfile.name,
+ownerPhone:currentProfile.phone,
+ownerId:currentUser.uid,
+role:currentProfile.role,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+
+});
+
+document.getElementById("postStatus").innerText=
+"Property Successfully Posted!";
+
+loadProperties();
+
+}catch(error){
+
+document.getElementById("postStatus").innerText=
+error.message;
+
+}
+
+};
+
+// Load Properties
+
+async function loadProperties(){
+
+try{
+
+const snapshot=await db.collection("properties")
+.orderBy("createdAt","desc").limit(50).get();
+
+const list=document.getElementById("propertyList");
+
+list.innerHTML="";
+
+snapshot.forEach(doc=>{
+
+const p=doc.data();
+
+list.innerHTML+=`
+
+<div class="property-card">
+
+<h3>${escapeHTML(p.title)}</h3>
+
+<p>Type: ${escapeHTML(p.type)}</p>
+<p>City: ${escapeHTML(p.city)}</p>
+<p>Address: ${escapeHTML(p.address)}</p>
+<p>Rent: ₹${Number(p.rent)||0}</p>
+<p>BHK: ${escapeHTML(p.bhk||"-")}</p>
+<p>Contact: ${escapeHTML(p.ownerPhone||"")}</p>
+
+</div>`;
+
+});
+
+}catch(error){
+
+console.log(error);
+
+}
+
+}
+
+function escapeHTML(value){
+
+return String(value).replace(/[&<>"']/g,function(c){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c];
+});
+
+}
+
+window.searchProperties = async function(){
+
+const city=document.getElementById("searchCity").value.trim().toLowerCase();
+const type=document.getElementById("searchType").value;
+
+try{
+
+const snapshot=await db.collection("properties")
+.orderBy("createdAt","desc").limit(100).get();
+
+const list=document.getElementById("propertyList");
+list.innerHTML="";
+
+snapshot.forEach(doc=>{
+
+const p=doc.data();
+
+if((!city || (p.city||"").toLowerCase().includes(city)) &&
+(!type || p.type===type)){
+
+list.innerHTML+=`
+
+<div class="property-card">
+<h3>${escapeHTML(p.title)}</h3>
+<p>${escapeHTML(p.type)} - ${escapeHTML(p.city)}</p>
+<p>Rent: ₹${Number(p.rent)||0}</p>
+<p>Contact: ${escapeHTML(p.ownerPhone||"")}</p>
+</div>`;
+
+}
+
+});
+
+}catch(error){
+
+alert(error.message);
+
+}
+
+};
+
+// Logout
+
+window.logout = async function(){
+
+await auth.signOut();
+
+currentUser=null;
+currentProfile=null;
+
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("postForm").classList.add("hidden");
+document.getElementById("register").classList.remove("hidden");
+
+alert("Logout Successful");
+
+};
+
+auth.onAuthStateChanged(async user=>{
+
+if(user){
+
+currentUser=user;
+
+try{
+
+const doc=await db.collection("users").doc(user.uid).get();
+
+if(doc.exists){
+
+currentProfile=doc.data();
+
+document.getElementById("register").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+
+document.getElementById("welcome").innerText=
+"Welcome "+currentProfile.name+" ("+currentProfile.role+")";
+
+}
+
+}catch(error){
+
+console.log(error);
+
+}
+
+}
+
+loadProperties();
+
+});
+
+</script>
+
 </body>
 </html>
