@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="hi">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>RentProp - Find Rent Own</title>
 
 <style>
+
 *{box-sizing:border-box}
 
 body{
@@ -24,8 +27,8 @@ text-align:center;
 }
 
 .logo{
-width:60px;
-height:60px;
+width:65px;
+height:65px;
 object-fit:contain;
 }
 
@@ -49,7 +52,7 @@ background:white;
 }
 
 .search{
-padding:15px;
+padding:18px;
 background:#073b83;
 text-align:center;
 }
@@ -71,6 +74,10 @@ font-weight:bold;
 cursor:pointer;
 }
 
+button:disabled{
+background:#999;
+}
+
 .panel{
 background:white;
 margin:18px auto;
@@ -80,7 +87,9 @@ border-radius:10px;
 box-shadow:0 2px 8px #ddd;
 }
 
-.hidden{display:none}
+.hidden{
+display:none !important;
+}
 
 .categories{
 display:grid;
@@ -102,6 +111,7 @@ background:white;
 margin:12px;
 padding:15px;
 border-radius:10px;
+box-shadow:0 2px 8px #ddd;
 }
 
 footer{
@@ -111,12 +121,38 @@ text-align:center;
 padding:25px;
 }
 
-#status,#postStatus{
+#status{
+color:#087a32;
+text-align:center;
+overflow-wrap:anywhere;
+}
+
+#postStatus{
 color:green;
 text-align:center;
 }
 
+#recaptcha-container{
+display:flex;
+justify-content:center;
+margin:12px auto;
+}
+
+@media(max-width:500px){
+
+.categories{
+grid-template-columns:repeat(2,1fr);
+}
+
+nav a{
+display:inline-block;
+margin:5px;
+}
+
+}
+
 </style>
+
 </head>
 
 <body>
@@ -135,6 +171,7 @@ alt="RentProp Logo">
 
 </header>
 
+
 <nav>
 
 <a href="#">Home</a>
@@ -147,6 +184,7 @@ alt="RentProp Logo">
 
 </nav>
 
+
 <section class="hero">
 
 <h2>अपनी पसंद की प्रॉपर्टी खोजें</h2>
@@ -154,6 +192,7 @@ alt="RentProp Logo">
 <p>पूरे भारत में किराये की प्रॉपर्टी खोजने का आसान तरीका।</p>
 
 </section>
+
 
 <section class="search">
 
@@ -179,9 +218,11 @@ Search
 
 </section>
 
+
 <h2 style="text-align:center" id="property">
 Property Categories
 </h2>
+
 
 <section class="categories">
 
@@ -198,6 +239,7 @@ Property Categories
 <div class="card">📍<h3>Plot / Land</h3></div>
 
 </section>
+
 
 <!-- REGISTRATION -->
 
@@ -217,35 +259,49 @@ Property Categories
 
 </select>
 
+
 <input id="name"
 placeholder="पूरा नाम">
+
 
 <input id="phone"
 type="tel"
 maxlength="10"
+inputmode="numeric"
 placeholder="10 अंकों का मोबाइल नंबर">
+
 
 <div id="recaptcha-container"></div>
 
+
 <button id="sendButton" onclick="sendOTP()">
+
 Send OTP
+
 </button>
+
 
 <div id="otpSection" class="hidden">
 
 <input id="otp"
-type="number"
+type="text"
+inputmode="numeric"
+maxlength="6"
 placeholder="6 Digit OTP">
 
-<button onclick="verifyOTP()">
+<button id="verifyButton" onclick="verifyOTP()">
+
 Verify OTP
+
 </button>
 
 </div>
 
+
 <p id="status"></p>
 
 </section>
+
 
 <!-- DASHBOARD -->
 
@@ -265,6 +321,7 @@ Logout
 
 </section>
 
+
 <!-- PROPERTY FORM -->
 
 <section class="panel hidden" id="postForm">
@@ -273,6 +330,7 @@ Logout
 
 <input id="propertyTitle"
 placeholder="Property Title">
+
 
 <select id="propertyType">
 
@@ -288,41 +346,50 @@ placeholder="Property Title">
 
 </select>
 
+
 <input id="propertyCity"
 placeholder="City">
 
+
 <input id="propertyAddress"
 placeholder="पूरा पता">
+
 
 <input id="rent"
 type="number"
 placeholder="Monthly Rent">
 
+
 <input id="deposit"
 type="number"
 placeholder="Security Deposit">
 
+
 <input id="bhk"
 placeholder="BHK">
 
+
 <textarea id="description"
 placeholder="Property Description"
-style="height:100px">
-</textarea>
+style="height:100px"></textarea>
+
 
 <button onclick="postProperty()">
 Submit Property
 </button>
 
+
 <p id="postStatus"></p>
 
 </section>
+
 
 <h2 style="text-align:center">
 Available Properties
 </h2>
 
 <div id="propertyList"></div>
+
 
 <footer id="contact">
 
@@ -336,7 +403,8 @@ Available Properties
 
 </footer>
 
-<!-- FIREBASE -->
+
+<!-- FIREBASE SDK -->
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 
@@ -344,9 +412,12 @@ Available Properties
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+
 <script>
 
-// FIREBASE CONFIG
+// =================================
+// FIREBASE CONFIGURATION
+// =================================
 
 const firebaseConfig = {
 
@@ -368,11 +439,19 @@ measurementId: "G-2PZV2GH08T"
 
 };
 
+
+// INITIALIZE FIREBASE
+
 firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 
 const db = firebase.firestore();
+
+auth.languageCode = "en";
+
+
+// VARIABLES
 
 let confirmationResult = null;
 
@@ -383,33 +462,51 @@ let currentProfile = null;
 let recaptchaVerifier = null;
 
 
-// MESSAGE
+// =================================
+// MESSAGE FUNCTION
+// =================================
 
 function showMessage(message){
 
-document.getElementById("status").innerText=message;
+document.getElementById("status").innerText = message;
 
 }
 
 
-// CREATE RECAPTCHA
+// =================================
+// RECAPTCHA INITIALIZATION
+// =================================
 
 async function createRecaptcha(){
 
 if(recaptchaVerifier){
 
 return;
+
 }
 
-recaptchaVerifier =
-new firebase.auth.RecaptchaVerifier(
+recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+
 "recaptcha-container",
+
 {
-size:"normal",
+
+size:"invisible",
+
 callback:function(){
-showMessage("Verification Successful. अब OTP भेजें।");
+
+console.log("reCAPTCHA verified");
+
+},
+
+"expired-callback":function(){
+
+showMessage("Verification समाप्त हो गया। दोबारा OTP भेजें।");
+
 }
+
 }
+
 );
 
 await recaptchaVerifier.render();
@@ -417,26 +514,29 @@ await recaptchaVerifier.render();
 }
 
 
+// =================================
 // SEND OTP
+// =================================
 
 window.sendOTP = async function(){
 
-const role =
-document.getElementById("role").value;
+const role = document.getElementById("role").value;
 
-const name =
-document.getElementById("name").value.trim();
+const name = document.getElementById("name").value.trim();
 
-const phone =
-document.getElementById("phone").value.trim();
+const phone = document.getElementById("phone").value.trim();
+
+const button = document.getElementById("sendButton");
+
 
 if(!role || !name){
 
-alert("नाम और Account Type भरें।");
+alert("कृपया नाम और Account Type चुनें।");
 
 return;
 
 }
+
 
 if(!/^[6-9]\d{9}$/.test(phone)){
 
@@ -446,54 +546,71 @@ return;
 
 }
 
+
 try{
 
-showMessage("OTP भेजने की तैयारी हो रही है...");
+button.disabled = true;
 
-document.getElementById("sendButton").disabled=true;
+showMessage("OTP भेजा जा रहा है...");
+
 
 await createRecaptcha();
 
-confirmationResult =
-await auth.signInWithPhoneNumber(
-"+91"+phone,
+
+confirmationResult = await auth.signInWithPhoneNumber(
+
+"+91" + phone,
+
 recaptchaVerifier
+
 );
+
 
 document.getElementById("otpSection")
 .classList.remove("hidden");
 
+
 showMessage("OTP आपके मोबाइल पर भेज दिया गया है।");
 
-}catch(error){
 
-console.error(error);
+}
 
-showMessage("OTP Error: "+error.message);
+catch(error){
+
+console.error("OTP ERROR:",error);
+
+showMessage("OTP Error: " + error.message);
+
 
 if(recaptchaVerifier){
 
 recaptchaVerifier.clear();
 
-recaptchaVerifier=null;
+recaptchaVerifier = null;
 
 }
 
-}else{
+}
 
-document.getElementById("sendButton").disabled=false;
+finally{
+
+button.disabled = false;
 
 }
 
 };
 
 
+// =================================
 // VERIFY OTP
+// =================================
 
 window.verifyOTP = async function(){
 
-const code =
-document.getElementById("otp").value.trim();
+const code = document.getElementById("otp").value.trim();
+
+const button = document.getElementById("verifyButton");
+
 
 if(!confirmationResult){
 
@@ -503,24 +620,29 @@ return;
 
 }
 
+
 if(!/^\d{6}$/.test(code)){
 
-alert("6 अंकों का सही OTP डालें।");
+alert("कृपया 6 अंकों का सही OTP डालें।");
 
 return;
 
 }
 
+
 try{
+
+button.disabled = true;
 
 showMessage("OTP Verify हो रहा है...");
 
-const result =
-await confirmationResult.confirm(code);
 
-currentUser=result.user;
+const result = await confirmationResult.confirm(code);
 
-const profile={
+currentUser = result.user;
+
+
+const profile = {
 
 name:document.getElementById("name").value.trim(),
 
@@ -534,28 +656,48 @@ createdAt:firebase.firestore.FieldValue.serverTimestamp()
 
 };
 
+
 await db.collection("users")
+
 .doc(currentUser.uid)
+
 .set(profile,{merge:true});
 
-currentProfile=profile;
+
+currentProfile = {
+
+...profile
+
+};
+
 
 showDashboard();
 
 showMessage("Registration Successful!");
 
-}catch(error){
 
-console.error(error);
+}
 
-showMessage("गलत OTP: "+error.message);
+catch(error){
+
+console.error("VERIFY ERROR:",error);
+
+showMessage("Verification Error: " + error.message);
+
+}
+
+finally{
+
+button.disabled = false;
 
 }
 
 };
 
 
+// =================================
 // DASHBOARD
+// =================================
 
 function showDashboard(){
 
@@ -565,21 +707,33 @@ document.getElementById("register")
 document.getElementById("dashboard")
 .classList.remove("hidden");
 
-document.getElementById("welcome")
-.innerText="Welcome "+
-currentProfile.name+
-" ("+currentProfile.role+")";
+
+document.getElementById("welcome").innerText =
+
+"Welcome " +
+
+currentProfile.name +
+
+" (" +
+
+currentProfile.role +
+
+")";
 
 }
 
 
-// POST FORM
+// =================================
+// PROPERTY POST FORM
+// =================================
 
-window.showPostForm=function(){
+window.showPostForm = function(){
 
 if(!currentProfile ||
-(currentProfile.role!=="Owner" &&
-currentProfile.role!=="Dealer")){
+
+(currentProfile.role !== "Owner" &&
+
+currentProfile.role !== "Dealer")){
 
 alert("केवल Owner और Dealer Property पोस्ट कर सकते हैं।");
 
@@ -587,15 +741,18 @@ return;
 
 }
 
+
 document.getElementById("postForm")
 .classList.remove("hidden");
 
 };
 
 
+// =================================
 // POST PROPERTY
+// =================================
 
-window.postProperty=async function(){
+window.postProperty = async function(){
 
 if(!currentUser || !currentProfile){
 
@@ -605,21 +762,34 @@ return;
 
 }
 
-const title=document.getElementById("propertyTitle").value.trim();
 
-const type=document.getElementById("propertyType").value;
+if(currentProfile.role !== "Owner" &&
 
-const city=document.getElementById("propertyCity").value.trim();
+currentProfile.role !== "Dealer"){
 
-const address=document.getElementById("propertyAddress").value.trim();
+alert("आपको Property पोस्ट करने की अनुमति नहीं है।");
 
-const rent=Number(document.getElementById("rent").value);
+return;
 
-const deposit=Number(document.getElementById("deposit").value);
+}
 
-const bhk=document.getElementById("bhk").value.trim();
 
-const description=document.getElementById("description").value.trim();
+const title = document.getElementById("propertyTitle").value.trim();
+
+const type = document.getElementById("propertyType").value;
+
+const city = document.getElementById("propertyCity").value.trim();
+
+const address = document.getElementById("propertyAddress").value.trim();
+
+const rent = Number(document.getElementById("rent").value);
+
+const deposit = Number(document.getElementById("deposit").value);
+
+const bhk = document.getElementById("bhk").value.trim();
+
+const description = document.getElementById("description").value.trim();
+
 
 if(!title || !type || !city || !address || !rent){
 
@@ -628,6 +798,7 @@ alert("कृपया जरूरी जानकारी भरें।");
 return;
 
 }
+
 
 try{
 
@@ -661,26 +832,36 @@ createdAt:firebase.firestore.FieldValue.serverTimestamp()
 
 });
 
-document.getElementById("postStatus")
-.innerText="Property Successfully Posted!";
+
+document.getElementById("postStatus").innerText =
+
+"Property Successfully Posted!";
+
 
 loadProperties();
 
-}catch(error){
+}
 
-document.getElementById("postStatus")
-.innerText=error.message;
+catch(error){
+
+console.error(error);
+
+document.getElementById("postStatus").innerText =
+
+"Error: " + error.message;
 
 }
 
 };
 
 
+// =================================
 // ESCAPE HTML
+// =================================
 
 function escapeHTML(value){
 
-return String(value).replace(/[&<>"']/g,function(c){
+return String(value ?? "").replace(/[&<>"']/g,function(c){
 
 return {
 
@@ -701,26 +882,34 @@ return {
 }
 
 
+// =================================
 // LOAD PROPERTIES
+// =================================
 
 async function loadProperties(){
 
 try{
 
-const snapshot=await db.collection("properties")
+const snapshot = await db.collection("properties")
+
 .orderBy("createdAt","desc")
+
 .limit(50)
+
 .get();
 
-const list=document.getElementById("propertyList");
 
-list.innerHTML="";
+const list = document.getElementById("propertyList");
+
+list.innerHTML = "";
+
 
 snapshot.forEach(doc=>{
 
-const p=doc.data();
+const p = doc.data();
 
-list.innerHTML+=`
+
+list.innerHTML += `
 
 <div class="property-card">
 
@@ -744,50 +933,65 @@ list.innerHTML+=`
 
 });
 
-}catch(error){
+}
 
-console.log(error);
+catch(error){
+
+console.error("LOAD ERROR:",error);
 
 }
 
 }
 
 
-// SEARCH PROPERTY
+// =================================
+// SEARCH PROPERTIES
+// =================================
 
-window.searchProperties=async function(){
+window.searchProperties = async function(){
 
-const city=document.getElementById("searchCity")
+const city = document.getElementById("searchCity")
+
 .value.trim().toLowerCase();
 
-const type=document.getElementById("searchType").value;
+
+const type = document.getElementById("searchType").value;
+
 
 try{
 
-const snapshot=await db.collection("properties")
+const snapshot = await db.collection("properties")
+
 .orderBy("createdAt","desc")
+
 .limit(100)
+
 .get();
 
-const list=document.getElementById("propertyList");
 
-list.innerHTML="";
+const list = document.getElementById("propertyList");
+
+list.innerHTML = "";
+
 
 snapshot.forEach(doc=>{
 
-const p=doc.data();
+const p = doc.data();
+
+const propertyCity = (p.city || "").toLowerCase();
+
 
 if(
 
-(!city || (p.city||"").toLowerCase().includes(city))
+(!city || propertyCity.includes(city))
 
 &&
 
-(!type || p.type===type)
+(!type || p.type === type)
 
 ){
 
-list.innerHTML+=`
+list.innerHTML += `
 
 <div class="property-card">
 
@@ -807,24 +1011,33 @@ list.innerHTML+=`
 
 });
 
-}catch(error){
+}
 
-alert(error.message);
+catch(error){
+
+alert("Search Error: " + error.message);
 
 }
 
 };
 
 
+// =================================
 // LOGOUT
+// =================================
 
-window.logout=async function(){
+window.logout = async function(){
+
+try{
 
 await auth.signOut();
 
-currentUser=null;
+currentUser = null;
 
-currentProfile=null;
+currentProfile = null;
+
+confirmationResult = null;
+
 
 document.getElementById("dashboard")
 .classList.add("hidden");
@@ -835,39 +1048,73 @@ document.getElementById("postForm")
 document.getElementById("register")
 .classList.remove("hidden");
 
-alert("Logout Successful");
+showMessage("Logout Successful!");
+
+}
+
+catch(error){
+
+alert(error.message);
+
+}
 
 };
 
 
-// AUTH STATE
+// =================================
+// AUTO LOGIN / AUTH STATE
+// =================================
 
-auth.onAuthStateChanged(async user=>{
+auth.onAuthStateChanged(async function(user){
 
 if(user){
 
-currentUser=user;
+currentUser = user;
+
 
 try{
 
-const doc=await db.collection("users")
-.doc(user.uid).get();
+const doc = await db.collection("users")
+
+.doc(user.uid)
+
+.get();
+
 
 if(doc.exists){
 
-currentProfile=doc.data();
+currentProfile = doc.data();
 
 showDashboard();
 
 }
 
-}catch(error){
+else{
 
-console.log(error);
+showMessage("कृपया Registration पूरा करें।");
+
+}
+
+}
+
+catch(error){
+
+console.error("PROFILE ERROR:",error);
+
+showMessage("Profile Error: " + error.message);
 
 }
 
 }
+
+else{
+
+currentUser = null;
+
+currentProfile = null;
+
+}
+
 
 loadProperties();
 
@@ -876,4 +1123,4 @@ loadProperties();
 </script>
 
 </body>
-  </html>
+</html>
