@@ -14,8 +14,7 @@ nav{background:#ff7900;padding:14px;text-align:center}
 nav a{color:white;text-decoration:none;margin:8px;font-weight:bold}
 .hero{text-align:center;padding:30px 15px;background:white}
 .search{padding:18px;background:#073b83;text-align:center}
-.search h2{color:white}
-.search input,.search select{width:90%;max-width:220px}
+.search h2,#searchStatus{color:white}
 input,select,button,textarea{
 padding:12px;margin:6px;border:1px solid #ddd;
 border-radius:6px;width:90%;max-width:350px
@@ -23,6 +22,8 @@ border-radius:6px;width:90%;max-width:350px
 button{background:#ff7900;color:white;border:0;font-weight:bold;cursor:pointer}
 button:disabled{background:#999}
 .reset-btn{background:#555}
+.delete-btn{background:#c62828}
+.edit-btn{background:#087a32}
 .panel{background:white;margin:18px auto;padding:20px;max-width:500px;border-radius:10px;box-shadow:0 2px 8px #ddd}
 .hidden{display:none!important}
 .categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px}
@@ -31,11 +32,11 @@ button:disabled{background:#999}
 .property-image{width:100%;max-width:420px;max-height:260px;object-fit:cover;border-radius:8px;display:block;margin:8px 0}
 footer{background:#073b83;color:white;text-align:center;padding:25px}
 #status{color:#087a32;text-align:center;overflow-wrap:anywhere}
-#postStatus{color:green;text-align:center;overflow-wrap:anywhere}
+#postStatus,#editStatus{color:green;text-align:center;overflow-wrap:anywhere}
 #recaptcha-container{display:flex;justify-content:center;margin:12px auto}
-#imagePreview{display:block;max-width:90%;width:320px;max-height:220px;object-fit:contain;margin:10px auto;border-radius:8px}
+#imagePreview,#editImagePreview{display:block;max-width:90%;width:320px;max-height:220px;object-fit:contain;margin:10px auto;border-radius:8px}
 .hint{font-size:13px;color:#555;line-height:1.5}
-#searchStatus{color:white;text-align:center}
+.property-actions{border-top:1px solid #ddd;margin-top:12px;padding-top:10px}
 @media(max-width:500px){
 .categories{grid-template-columns:repeat(2,1fr)}
 nav a{display:inline-block;margin:5px}
@@ -64,14 +65,12 @@ nav a{display:inline-block;margin:5px}
 <p>पूरे भारत में किराये की प्रॉपर्टी खोजने का आसान तरीका।</p>
 </section>
 
-<!-- PROPERTY SEARCH FILTERS -->
+<!-- SEARCH FILTERS -->
 
 <section class="search">
-
 <h2>Search Properties</h2>
 
 <input id="searchCity" placeholder="City का नाम">
-
 <input id="searchLocality" placeholder="Locality / Area / PIN Code">
 
 <select id="searchType">
@@ -88,7 +87,6 @@ nav a{display:inline-block;margin:5px}
 <br>
 
 <input id="minRent" type="number" min="0" placeholder="Minimum Rent ₹">
-
 <input id="maxRent" type="number" min="0" placeholder="Maximum Rent ₹">
 
 <select id="searchBhk">
@@ -103,11 +101,9 @@ nav a{display:inline-block;margin:5px}
 <br>
 
 <button onclick="searchProperties()">Search Properties</button>
-
 <button class="reset-btn" onclick="resetSearch()">Reset Filter</button>
 
 <p id="searchStatus"></p>
-
 </section>
 
 <h2 style="text-align:center" id="property">Property Categories</h2>
@@ -124,7 +120,6 @@ nav a{display:inline-block;margin:5px}
 <!-- REGISTRATION -->
 
 <section class="panel" id="register">
-
 <h2>RentProp Registration / Login</h2>
 
 <select id="role">
@@ -150,25 +145,21 @@ maxlength="6" placeholder="6 Digit OTP">
 </div>
 
 <p id="status"></p>
-
 </section>
 
 <!-- DASHBOARD -->
 
 <section class="panel hidden" id="dashboard">
-
 <h2>My Dashboard</h2>
 <p id="welcome"></p>
-
 <button onclick="showPostForm()">Post Your Property</button>
+<button onclick="showMyProperties()">My Properties</button>
 <button onclick="logout()">Logout</button>
-
 </section>
 
-<!-- PROPERTY POST FORM -->
+<!-- POST PROPERTY -->
 
 <section class="panel hidden" id="postForm">
-
 <h2>Post Your Property</h2>
 
 <input id="propertyTitle" placeholder="Property Title">
@@ -185,13 +176,9 @@ maxlength="6" placeholder="6 Digit OTP">
 </select>
 
 <input id="propertyCity" placeholder="City">
-
 <input id="propertyAddress" placeholder="Locality / पूरा पता">
-
 <input id="rent" type="number" min="0" placeholder="Monthly Rent">
-
 <input id="deposit" type="number" min="0" placeholder="Security Deposit">
-
 <input id="bhk" placeholder="BHK (जैसे 1 BHK / लागू नहीं)">
 
 <textarea id="description" placeholder="Property Description" style="height:100px"></textarea>
@@ -207,13 +194,49 @@ Property Photo (एक फोटो चुनें)
 <img id="imagePreview" class="hidden" alt="Photo preview">
 
 <button onclick="postProperty()">Submit Property</button>
-
 <p id="postStatus"></p>
-
 </section>
 
-<h2 style="text-align:center">Available Properties</h2>
+<!-- EDIT PROPERTY -->
 
+<section class="panel hidden" id="editForm">
+<h2>Edit Your Property</h2>
+
+<input id="editTitle" placeholder="Property Title">
+
+<select id="editType">
+<option value="">Property Type</option>
+<option>Room</option>
+<option>Flat</option>
+<option>House</option>
+<option>Shop</option>
+<option>Office</option>
+<option>Plot</option>
+<option>Commercial Property</option>
+</select>
+
+<input id="editCity" placeholder="City">
+<input id="editAddress" placeholder="Locality / पूरा पता">
+<input id="editRent" type="number" min="0" placeholder="Monthly Rent">
+<input id="editDeposit" type="number" min="0" placeholder="Security Deposit">
+<input id="editBhk" placeholder="BHK">
+<textarea id="editDescription" placeholder="Property Description" style="height:100px"></textarea>
+
+<label style="display:block;margin:12px 8px 4px;font-weight:bold">
+नई Property Photo चुनें (वैकल्पिक)
+</label>
+
+<input id="editImage" type="file" accept="image/*">
+
+<img id="editImagePreview" class="hidden" alt="New photo preview">
+
+<button id="updateButton" onclick="updateProperty()">Update Property</button>
+<button class="reset-btn" onclick="cancelEdit()">Cancel</button>
+
+<p id="editStatus"></p>
+</section>
+
+<h2 style="text-align:center" id="listHeading">Available Properties</h2>
 <div id="propertyList"></div>
 
 <footer id="contact">
@@ -252,12 +275,15 @@ let currentUser=null;
 let currentProfile=null;
 let recaptchaVerifier=null;
 let compressedImageData="";
+let editImageData="";
+let editingPropertyId=null;
+let showingMyProperties=false;
 
 function showMessage(message){
 document.getElementById("status").innerText=message;
 }
 
-// OTP RECAPTCHA
+// RECAPTCHA
 
 async function createRecaptcha(){
 
@@ -267,9 +293,7 @@ recaptchaVerifier=new firebase.auth.RecaptchaVerifier(
 "recaptcha-container",
 {
 size:"invisible",
-callback:function(){
-console.log("reCAPTCHA verified");
-},
+callback:function(){},
 "expired-callback":function(){
 showMessage("Verification समाप्त हो गया। दोबारा OTP भेजें।");
 }
@@ -277,7 +301,6 @@ showMessage("Verification समाप्त हो गया। दोबार
 );
 
 await recaptchaVerifier.render();
-
 }
 
 // SEND OTP
@@ -312,12 +335,11 @@ recaptchaVerifier
 );
 
 document.getElementById("otpSection").classList.remove("hidden");
-
 showMessage("OTP भेज दिया गया है।");
 
 }catch(error){
 
-console.error("OTP ERROR:",error);
+console.error(error);
 showMessage("OTP Error: "+error.message);
 
 if(recaptchaVerifier){
@@ -326,9 +348,7 @@ recaptchaVerifier=null;
 }
 
 }finally{
-
 button.disabled=false;
-
 }
 
 };
@@ -356,10 +376,20 @@ button.disabled=true;
 showMessage("OTP Verify हो रहा है...");
 
 const result=await confirmationResult.confirm(code);
-
 currentUser=result.user;
 
-const profile={
+const userRef=db.collection("users").doc(currentUser.uid);
+const oldProfile=await userRef.get();
+
+let profile;
+
+if(oldProfile.exists){
+
+profile=oldProfile.data();
+
+}else{
+
+profile={
 name:document.getElementById("name").value.trim(),
 phone:currentUser.phoneNumber,
 role:document.getElementById("role").value,
@@ -367,22 +397,21 @@ uid:currentUser.uid,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 };
 
-await db.collection("users").doc(currentUser.uid).set(profile,{merge:true});
+await userRef.set(profile);
+
+}
 
 currentProfile=profile;
-
 showDashboard();
-showMessage("Registration Successful!");
+showMessage("Login Successful!");
 
 }catch(error){
 
-console.error("VERIFY ERROR:",error);
+console.error(error);
 showMessage("Verification Error: "+error.message);
 
 }finally{
-
 button.disabled=false;
-
 }
 
 };
@@ -399,6 +428,8 @@ document.getElementById("welcome").innerText=
 
 }
 
+// POST FORM
+
 window.showPostForm=function(){
 
 if(!currentProfile||
@@ -406,7 +437,6 @@ if(!currentProfile||
 
 alert("केवल Owner और Dealer Property पोस्ट कर सकते हैं।");
 return;
-
 }
 
 document.getElementById("postForm").classList.remove("hidden");
@@ -441,13 +471,12 @@ const maxSide=1000;
 const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
 
 const canvas=document.createElement("canvas");
-
 canvas.width=Math.round(img.width*scale);
 canvas.height=Math.round(img.height*scale);
 
-const ctx=canvas.getContext("2d");
-
-ctx.drawImage(img,0,0,canvas.width,canvas.height);
+canvas.getContext("2d").drawImage(
+img,0,0,canvas.width,canvas.height
+);
 
 let quality=0.72;
 let data=canvas.toDataURL("image/jpeg",quality);
@@ -458,7 +487,7 @@ data=canvas.toDataURL("image/jpeg",quality);
 }
 
 if(data.length>430000){
-reject(new Error("फोटो बहुत बड़ी है। कृपया छोटी फोटो चुनें।"));
+reject(new Error("फोटो बहुत बड़ी है। छोटी फोटो चुनें।"));
 return;
 }
 
@@ -467,7 +496,6 @@ resolve(data);
 };
 
 img.src=reader.result;
-
 };
 
 reader.readAsDataURL(file);
@@ -476,12 +504,11 @@ reader.readAsDataURL(file);
 
 }
 
-// PHOTO PREVIEW
+// NEW PROPERTY PHOTO PREVIEW
 
 document.getElementById("propertyImage").addEventListener("change",async function(){
 
 const preview=document.getElementById("imagePreview");
-
 compressedImageData="";
 
 if(!this.files||!this.files[0]){
@@ -489,12 +516,11 @@ preview.classList.add("hidden");
 return;
 }
 
-document.getElementById("postStatus").innerText="फोटो तैयार की जा रही है...";
+document.getElementById("postStatus").innerText="फोटो तैयार हो रही है...";
 
 try{
 
 compressedImageData=await compressImage(this.files[0]);
-
 preview.src=compressedImageData;
 preview.classList.remove("hidden");
 
@@ -503,9 +529,7 @@ document.getElementById("postStatus").innerText="फोटो तैयार �
 }catch(error){
 
 preview.classList.add("hidden");
-
 document.getElementById("postStatus").innerText=error.message;
-
 this.value="";
 
 }
@@ -535,13 +559,8 @@ const deposit=Number(document.getElementById("deposit").value);
 const bhk=document.getElementById("bhk").value.trim();
 const description=document.getElementById("description").value.trim();
 
-if(!title||!type||!city||!address||!rent){
-alert("कृपया जरूरी जानकारी भरें।");
-return;
-}
-
-if(rent<=0){
-alert("किराया शून्य से अधिक होना चाहिए।");
+if(!title||!type||!city||!address||!rent||rent<=0){
+alert("कृपया जरूरी जानकारी सही भरें।");
 return;
 }
 
@@ -551,22 +570,12 @@ document.getElementById("postStatus").innerText="Property सेव हो र�
 
 await db.collection("properties").add({
 
-title,
-type,
-city,
-address,
-rent,
-deposit,
-bhk,
-description,
-
+title,type,city,address,rent,deposit,bhk,description,
 imageData:compressedImageData||"",
-
 ownerName:currentProfile.name,
 ownerPhone:currentProfile.phone,
 ownerId:currentUser.uid,
 role:currentProfile.role,
-
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 
 });
@@ -574,13 +583,8 @@ createdAt:firebase.firestore.FieldValue.serverTimestamp()
 document.getElementById("postStatus").innerText="Property Successfully Posted!";
 
 [
-"propertyTitle",
-"propertyCity",
-"propertyAddress",
-"rent",
-"deposit",
-"bhk",
-"description"
+"propertyTitle","propertyCity","propertyAddress",
+"rent","deposit","bhk","description"
 ].forEach(id=>{
 document.getElementById(id).value="";
 });
@@ -588,7 +592,6 @@ document.getElementById(id).value="";
 document.getElementById("propertyType").value="";
 document.getElementById("propertyImage").value="";
 document.getElementById("imagePreview").classList.add("hidden");
-
 compressedImageData="";
 
 await loadProperties();
@@ -596,7 +599,6 @@ await loadProperties();
 }catch(error){
 
 console.error(error);
-
 document.getElementById("postStatus").innerText="Error: "+error.message;
 
 }
@@ -608,31 +610,41 @@ document.getElementById("postStatus").innerText="Error: "+error.message;
 function escapeHTML(value){
 
 return String(value??"").replace(/[&<>"']/g,c=>({
-
 "&":"&amp;",
 "<":"&lt;",
 ">":"&gt;",
 '"':"&quot;",
 "'":"&#39;"
-
 }[c]));
 
 }
 
 // PROPERTY CARD
 
-function propertyCard(p){
+function propertyCard(p,id){
 
 const photo=p.imageData?
 `<img class="property-image" src="${p.imageData}" alt="Property photo">`:"";
 
+let actions="";
+
+if(currentUser&&currentProfile&&
+(currentProfile.role==="Owner"||currentProfile.role==="Dealer")&&
+p.ownerId===currentUser.uid){
+
+actions=`
+<div class="property-actions">
+<button class="edit-btn" onclick="editProperty('${id}')">Edit Property</button>
+<button class="delete-btn" onclick="deleteProperty('${id}')">Delete Property</button>
+</div>
+`;
+
+}
+
 return `
 <div class="property-card">
-
 ${photo}
-
 <h3>${escapeHTML(p.title)}</h3>
-
 <p>Type: ${escapeHTML(p.type)}</p>
 <p>City: ${escapeHTML(p.city)}</p>
 <p>Locality / Address: ${escapeHTML(p.address)}</p>
@@ -641,15 +653,17 @@ ${photo}
 <p>BHK: ${escapeHTML(p.bhk||"-")}</p>
 <p>${escapeHTML(p.description||"")}</p>
 <p>Contact: ${escapeHTML(p.ownerPhone||"")}</p>
-
+${actions}
 </div>
 `;
 
 }
 
-// LOAD ALL PROPERTIES
+// LOAD PROPERTIES
 
 async function loadProperties(){
+
+showingMyProperties=false;
 
 try{
 
@@ -659,37 +673,299 @@ const snapshot=await db.collection("properties")
 .get();
 
 const list=document.getElementById("propertyList");
-
 list.innerHTML="";
 
 snapshot.forEach(doc=>{
-list.innerHTML+=propertyCard(doc.data());
+list.innerHTML+=propertyCard(doc.data(),doc.id);
 });
 
 if(snapshot.empty){
 list.innerHTML="<p style='text-align:center'>अभी कोई Property उपलब्ध नहीं है।</p>";
 }
 
+document.getElementById("listHeading").innerText="Available Properties";
+
 }catch(error){
 
-console.error("LOAD ERROR:",error);
-
-document.getElementById("propertyList").innerHTML=
-"<p style='text-align:center'>Property लोड नहीं हो सकी। कृपया दोबारा प्रयास करें।</p>";
+console.error(error);
+document.getElementById("propertyList").innerText="Property लोड नहीं हो सकी।";
 
 }
 
 }
 
-// SEARCH PROPERTIES WITH ALL FILTERS
+// MY PROPERTIES
+
+window.showMyProperties=async function(){
+
+if(!currentUser||!currentProfile){
+alert("पहले Login करें।");
+return;
+}
+
+if(currentProfile.role!=="Owner"&&currentProfile.role!=="Dealer"){
+alert("यह सुविधा केवल Owner और Dealer के लिए है।");
+return;
+}
+
+try{
+
+showingMyProperties=true;
+
+const snapshot=await db.collection("properties")
+.where("ownerId","==",currentUser.uid)
+.get();
+
+const list=document.getElementById("propertyList");
+list.innerHTML="";
+
+snapshot.forEach(doc=>{
+list.innerHTML+=propertyCard(doc.data(),doc.id);
+});
+
+if(snapshot.empty){
+list.innerHTML="<p style='text-align:center'>आपने अभी कोई Property पोस्ट नहीं की है।</p>";
+}
+
+document.getElementById("listHeading").innerText="My Properties";
+
+document.getElementById("propertyList").scrollIntoView({behavior:"smooth"});
+
+}catch(error){
+
+console.error(error);
+alert("My Properties Error: "+error.message);
+
+}
+
+};
+
+// EDIT PROPERTY
+
+window.editProperty=async function(id){
+
+if(!currentUser){
+alert("पहले Login करें।");
+return;
+}
+
+try{
+
+const doc=await db.collection("properties").doc(id).get();
+
+if(!doc.exists){
+alert("Property नहीं मिली।");
+return;
+}
+
+const p=doc.data();
+
+if(p.ownerId!==currentUser.uid){
+alert("आप केवल अपनी Property Edit कर सकते हैं।");
+return;
+}
+
+editingPropertyId=id;
+editImageData=p.imageData||"";
+
+document.getElementById("editTitle").value=p.title||"";
+document.getElementById("editType").value=p.type||"";
+document.getElementById("editCity").value=p.city||"";
+document.getElementById("editAddress").value=p.address||"";
+document.getElementById("editRent").value=p.rent||"";
+document.getElementById("editDeposit").value=p.deposit||"";
+document.getElementById("editBhk").value=p.bhk||"";
+document.getElementById("editDescription").value=p.description||"";
+
+const preview=document.getElementById("editImagePreview");
+
+if(p.imageData){
+preview.src=p.imageData;
+preview.classList.remove("hidden");
+}else{
+preview.classList.add("hidden");
+}
+
+document.getElementById("editImage").value="";
+document.getElementById("editStatus").innerText="";
+
+document.getElementById("editForm").classList.remove("hidden");
+document.getElementById("editForm").scrollIntoView({behavior:"smooth"});
+
+}catch(error){
+
+console.error(error);
+alert("Edit Error: "+error.message);
+
+}
+
+};
+
+// EDIT PHOTO PREVIEW
+
+document.getElementById("editImage").addEventListener("change",async function(){
+
+const preview=document.getElementById("editImagePreview");
+editImageData="";
+
+if(!this.files||!this.files[0]){
+return;
+}
+
+document.getElementById("editStatus").innerText="नई फोटो तैयार हो रही है...";
+
+try{
+
+editImageData=await compressImage(this.files[0]);
+preview.src=editImageData;
+preview.classList.remove("hidden");
+
+document.getElementById("editStatus").innerText="नई फोटो तैयार है।";
+
+}catch(error){
+
+document.getElementById("editStatus").innerText=error.message;
+this.value="";
+
+}
+
+});
+
+// UPDATE PROPERTY
+
+window.updateProperty=async function(){
+
+if(!currentUser||!editingPropertyId){
+alert("पहले Property चुनें।");
+return;
+}
+
+const title=document.getElementById("editTitle").value.trim();
+const type=document.getElementById("editType").value;
+const city=document.getElementById("editCity").value.trim();
+const address=document.getElementById("editAddress").value.trim();
+const rent=Number(document.getElementById("editRent").value);
+const deposit=Number(document.getElementById("editDeposit").value);
+const bhk=document.getElementById("editBhk").value.trim();
+const description=document.getElementById("editDescription").value.trim();
+
+if(!title||!type||!city||!address||!rent||rent<=0){
+alert("कृपया जरूरी जानकारी सही भरें।");
+return;
+}
+
+const button=document.getElementById("updateButton");
+
+try{
+
+button.disabled=true;
+document.getElementById("editStatus").innerText="Property Update हो रही है...";
+
+const ref=db.collection("properties").doc(editingPropertyId);
+const doc=await ref.get();
+
+if(!doc.exists||doc.data().ownerId!==currentUser.uid){
+throw new Error("आप इस Property को Edit नहीं कर सकते।");
+}
+
+await ref.update({
+title,type,city,address,rent,deposit,bhk,description,
+imageData:editImageData||""
+});
+
+document.getElementById("editStatus").innerText="Property Successfully Updated!";
+
+document.getElementById("editForm").classList.add("hidden");
+editingPropertyId=null;
+editImageData="";
+
+await loadProperties();
+
+}catch(error){
+
+console.error(error);
+document.getElementById("editStatus").innerText="Update Error: "+error.message;
+
+}finally{
+
+button.disabled=false;
+
+}
+
+};
+
+// CANCEL EDIT
+
+window.cancelEdit=function(){
+
+editingPropertyId=null;
+editImageData="";
+
+document.getElementById("editForm").classList.add("hidden");
+document.getElementById("editImage").value="";
+
+};
+
+// DELETE PROPERTY
+
+window.deleteProperty=async function(id){
+
+if(!currentUser){
+alert("पहले Login करें।");
+return;
+}
+
+const confirmDelete=confirm(
+"क्या आप सच में इस Property को Delete करना चाहते हैं? यह वापस नहीं आएगी।"
+);
+
+if(!confirmDelete)return;
+
+try{
+
+const ref=db.collection("properties").doc(id);
+const doc=await ref.get();
+
+if(!doc.exists){
+alert("Property नहीं मिली।");
+return;
+}
+
+if(doc.data().ownerId!==currentUser.uid){
+alert("आप केवल अपनी Property Delete कर सकते हैं।");
+return;
+}
+
+await ref.delete();
+
+alert("Property Successfully Deleted!");
+
+if(showingMyProperties){
+await showMyProperties();
+}else{
+await loadProperties();
+}
+
+}catch(error){
+
+console.error(error);
+alert("Delete Error: "+error.message);
+
+}
+
+};
+
+// SEARCH FILTERS
 
 window.searchProperties=async function(){
 
 const city=document.getElementById("searchCity").value.trim().toLowerCase();
 const locality=document.getElementById("searchLocality").value.trim().toLowerCase();
 const type=document.getElementById("searchType").value;
+
 const minValue=document.getElementById("minRent").value;
 const maxValue=document.getElementById("maxRent").value;
+
 const bhkValue=document.getElementById("searchBhk").value;
 
 const minRent=minValue===""?null:Number(minValue);
@@ -736,14 +1012,9 @@ const propertyRent=Number(p.rent)||0;
 const propertyBhk=String(p.bhk||"").toLowerCase();
 
 const cityMatch=!city||propertyCity.includes(city);
-
-const localityMatch=!locality||
-propertyAddress.includes(locality);
-
+const localityMatch=!locality||propertyAddress.includes(locality);
 const typeMatch=!type||propertyType===type;
-
 const minMatch=minRent===null||propertyRent>=minRent;
-
 const maxMatch=maxRent===null||propertyRent<=maxRent;
 
 let bhkMatch=true;
@@ -751,28 +1022,21 @@ let bhkMatch=true;
 if(bhkValue){
 
 const match=propertyBhk.match(/\d+/);
-const propertyBhkNumber=match?Number(match[0]):null;
+const number=match?Number(match[0]):null;
 
-if(propertyBhkNumber===null){
+if(number===null){
 bhkMatch=false;
 }else if(bhkValue==="5"){
-bhkMatch=propertyBhkNumber>=5;
+bhkMatch=number>=5;
 }else{
-bhkMatch=propertyBhkNumber===Number(bhkValue);
+bhkMatch=number===Number(bhkValue);
 }
 
 }
 
-if(
-cityMatch&&
-localityMatch&&
-typeMatch&&
-minMatch&&
-maxMatch&&
-bhkMatch
-){
+if(cityMatch&&localityMatch&&typeMatch&&minMatch&&maxMatch&&bhkMatch){
 
-list.innerHTML+=propertyCard(p);
+list.innerHTML+=propertyCard(p,doc.id);
 found++;
 
 }
@@ -782,36 +1046,33 @@ found++;
 status.innerText="कुल "+found+" Property मिलीं।";
 
 if(!found){
-list.innerHTML="<p style='text-align:center'>आपके Filter के अनुसार कोई Property नहीं मिली।</p>";
+list.innerHTML="<p style='text-align:center'>कोई Property नहीं मिली।</p>";
 }
 
 document.getElementById("property").scrollIntoView({behavior:"smooth"});
 
 }catch(error){
 
-console.error("SEARCH ERROR:",error);
-
+console.error(error);
 status.innerText="Search में समस्या हुई।";
-
 alert("Search Error: "+error.message);
 
 }
 
 };
 
-// RESET ALL FILTERS
+// RESET FILTER
 
 window.resetSearch=function(){
 
-document.getElementById("searchCity").value="";
-document.getElementById("searchLocality").value="";
-document.getElementById("searchType").value="";
-document.getElementById("minRent").value="";
-document.getElementById("maxRent").value="";
-document.getElementById("searchBhk").value="";
+[
+"searchCity","searchLocality","searchType",
+"minRent","maxRent","searchBhk"
+].forEach(id=>{
+document.getElementById(id).value="";
+});
 
 document.getElementById("searchStatus").innerText="";
-
 loadProperties();
 
 };
@@ -830,6 +1091,7 @@ confirmationResult=null;
 
 document.getElementById("dashboard").classList.add("hidden");
 document.getElementById("postForm").classList.add("hidden");
+document.getElementById("editForm").classList.add("hidden");
 document.getElementById("register").classList.remove("hidden");
 
 showMessage("Logout Successful!");
@@ -842,7 +1104,7 @@ alert(error.message);
 
 };
 
-// LOGIN SESSION CHECK
+// AUTH SESSION
 
 auth.onAuthStateChanged(async function(user){
 
@@ -867,7 +1129,7 @@ showMessage("कृपया Registration पूरा करें।");
 
 }catch(error){
 
-console.error("PROFILE ERROR:",error);
+console.error(error);
 showMessage("Profile Error: "+error.message);
 
 }
@@ -884,6 +1146,5 @@ loadProperties();
 });
 
 </script>
-
 </body>
-</html>
+                                  </html>
