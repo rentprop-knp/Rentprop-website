@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RentProp - Find Rent Own</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#12356b}
@@ -13,14 +14,20 @@ nav{background:#ff7900;padding:14px;text-align:center}
 nav a{color:white;text-decoration:none;margin:8px;font-weight:bold}
 .hero{text-align:center;padding:30px 15px;background:white}
 .search{padding:18px;background:#073b83;text-align:center}
-input,select,button,textarea{padding:12px;margin:6px;border:1px solid #ddd;border-radius:6px;width:90%;max-width:350px}
+.search h2{color:white}
+.search input,.search select{width:90%;max-width:220px}
+input,select,button,textarea{
+padding:12px;margin:6px;border:1px solid #ddd;
+border-radius:6px;width:90%;max-width:350px
+}
 button{background:#ff7900;color:white;border:0;font-weight:bold;cursor:pointer}
 button:disabled{background:#999}
+.reset-btn{background:#555}
 .panel{background:white;margin:18px auto;padding:20px;max-width:500px;border-radius:10px;box-shadow:0 2px 8px #ddd}
 .hidden{display:none!important}
 .categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px}
 .card{background:white;padding:20px;text-align:center;border-radius:10px;box-shadow:0 2px 8px #ddd}
-.property-card{background:white;margin:12px;padding:15px;border-radius:10px;box-shadow:0 2px 8px #ddd}
+.property-card{background:white;margin:12px auto;padding:15px;border-radius:10px;box-shadow:0 2px 8px #ddd;max-width:600px}
 .property-image{width:100%;max-width:420px;max-height:260px;object-fit:cover;border-radius:8px;display:block;margin:8px 0}
 footer{background:#073b83;color:white;text-align:center;padding:25px}
 #status{color:#087a32;text-align:center;overflow-wrap:anywhere}
@@ -28,9 +35,14 @@ footer{background:#073b83;color:white;text-align:center;padding:25px}
 #recaptcha-container{display:flex;justify-content:center;margin:12px auto}
 #imagePreview{display:block;max-width:90%;width:320px;max-height:220px;object-fit:contain;margin:10px auto;border-radius:8px}
 .hint{font-size:13px;color:#555;line-height:1.5}
-@media(max-width:500px){.categories{grid-template-columns:repeat(2,1fr)}nav a{display:inline-block;margin:5px}}
+#searchStatus{color:white;text-align:center}
+@media(max-width:500px){
+.categories{grid-template-columns:repeat(2,1fr)}
+nav a{display:inline-block;margin:5px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -52,8 +64,16 @@ footer{background:#073b83;color:white;text-align:center;padding:25px}
 <p>पूरे भारत में किराये की प्रॉपर्टी खोजने का आसान तरीका।</p>
 </section>
 
+<!-- PROPERTY SEARCH FILTERS -->
+
 <section class="search">
-<input id="searchCity" placeholder="City / Locality / PIN Code">
+
+<h2>Search Properties</h2>
+
+<input id="searchCity" placeholder="City का नाम">
+
+<input id="searchLocality" placeholder="Locality / Area / PIN Code">
+
 <select id="searchType">
 <option value="">सभी प्रॉपर्टी</option>
 <option>Room</option>
@@ -64,7 +84,30 @@ footer{background:#073b83;color:white;text-align:center;padding:25px}
 <option>Plot</option>
 <option>Commercial Property</option>
 </select>
-<button onclick="searchProperties()">Search</button>
+
+<br>
+
+<input id="minRent" type="number" min="0" placeholder="Minimum Rent ₹">
+
+<input id="maxRent" type="number" min="0" placeholder="Maximum Rent ₹">
+
+<select id="searchBhk">
+<option value="">सभी BHK</option>
+<option value="1">1 BHK</option>
+<option value="2">2 BHK</option>
+<option value="3">3 BHK</option>
+<option value="4">4 BHK</option>
+<option value="5">5+ BHK</option>
+</select>
+
+<br>
+
+<button onclick="searchProperties()">Search Properties</button>
+
+<button class="reset-btn" onclick="resetSearch()">Reset Filter</button>
+
+<p id="searchStatus"></p>
+
 </section>
 
 <h2 style="text-align:center" id="property">Property Categories</h2>
@@ -78,7 +121,10 @@ footer{background:#073b83;color:white;text-align:center;padding:25px}
 <div class="card">📍<h3>Plot / Land</h3></div>
 </section>
 
+<!-- REGISTRATION -->
+
 <section class="panel" id="register">
+
 <h2>RentProp Registration / Login</h2>
 
 <select id="role">
@@ -89,28 +135,40 @@ footer{background:#073b83;color:white;text-align:center;padding:25px}
 </select>
 
 <input id="name" placeholder="पूरा नाम">
-<input id="phone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर">
+
+<input id="phone" type="tel" maxlength="10"
+inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर">
 
 <div id="recaptcha-container"></div>
 
 <button id="sendButton" onclick="sendOTP()">Send OTP</button>
 
 <div id="otpSection" class="hidden">
-<input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="6 Digit OTP">
+<input id="otp" type="text" inputmode="numeric"
+maxlength="6" placeholder="6 Digit OTP">
 <button id="verifyButton" onclick="verifyOTP()">Verify OTP</button>
 </div>
 
 <p id="status"></p>
+
 </section>
+
+<!-- DASHBOARD -->
 
 <section class="panel hidden" id="dashboard">
+
 <h2>My Dashboard</h2>
 <p id="welcome"></p>
+
 <button onclick="showPostForm()">Post Your Property</button>
 <button onclick="logout()">Logout</button>
+
 </section>
 
+<!-- PROPERTY POST FORM -->
+
 <section class="panel hidden" id="postForm">
+
 <h2>Post Your Property</h2>
 
 <input id="propertyTitle" placeholder="Property Title">
@@ -127,9 +185,13 @@ footer{background:#073b83;color:white;text-align:center;padding:25px}
 </select>
 
 <input id="propertyCity" placeholder="City">
-<input id="propertyAddress" placeholder="पूरा पता">
+
+<input id="propertyAddress" placeholder="Locality / पूरा पता">
+
 <input id="rent" type="number" min="0" placeholder="Monthly Rent">
+
 <input id="deposit" type="number" min="0" placeholder="Security Deposit">
+
 <input id="bhk" placeholder="BHK (जैसे 1 BHK / लागू नहीं)">
 
 <textarea id="description" placeholder="Property Description" style="height:100px"></textarea>
@@ -147,9 +209,11 @@ Property Photo (एक फोटो चुनें)
 <button onclick="postProperty()">Submit Property</button>
 
 <p id="postStatus"></p>
+
 </section>
 
 <h2 style="text-align:center">Available Properties</h2>
+
 <div id="propertyList"></div>
 
 <footer id="contact">
@@ -193,6 +257,8 @@ function showMessage(message){
 document.getElementById("status").innerText=message;
 }
 
+// OTP RECAPTCHA
+
 async function createRecaptcha(){
 
 if(recaptchaVerifier)return;
@@ -211,7 +277,10 @@ showMessage("Verification समाप्त हो गया। दोबार
 );
 
 await recaptchaVerifier.render();
+
 }
+
+// SEND OTP
 
 window.sendOTP=async function(){
 
@@ -263,6 +332,8 @@ button.disabled=false;
 }
 
 };
+
+// VERIFY OTP
 
 window.verifyOTP=async function(){
 
@@ -316,6 +387,8 @@ button.disabled=false;
 
 };
 
+// DASHBOARD
+
 function showDashboard(){
 
 document.getElementById("register").classList.add("hidden");
@@ -340,6 +413,8 @@ document.getElementById("postForm").classList.remove("hidden");
 document.getElementById("postForm").scrollIntoView({behavior:"smooth"});
 
 };
+
+// IMAGE COMPRESSION
 
 function compressImage(file){
 
@@ -401,6 +476,8 @@ reader.readAsDataURL(file);
 
 }
 
+// PHOTO PREVIEW
+
 document.getElementById("propertyImage").addEventListener("change",async function(){
 
 const preview=document.getElementById("imagePreview");
@@ -435,6 +512,8 @@ this.value="";
 
 });
 
+// POST PROPERTY
+
 window.postProperty=async function(){
 
 if(!currentUser||!currentProfile){
@@ -458,6 +537,11 @@ const description=document.getElementById("description").value.trim();
 
 if(!title||!type||!city||!address||!rent){
 alert("कृपया जरूरी जानकारी भरें।");
+return;
+}
+
+if(rent<=0){
+alert("किराया शून्य से अधिक होना चाहिए।");
 return;
 }
 
@@ -489,7 +573,15 @@ createdAt:firebase.firestore.FieldValue.serverTimestamp()
 
 document.getElementById("postStatus").innerText="Property Successfully Posted!";
 
-["propertyTitle","propertyCity","propertyAddress","rent","deposit","bhk","description"].forEach(id=>{
+[
+"propertyTitle",
+"propertyCity",
+"propertyAddress",
+"rent",
+"deposit",
+"bhk",
+"description"
+].forEach(id=>{
 document.getElementById(id).value="";
 });
 
@@ -511,6 +603,8 @@ document.getElementById("postStatus").innerText="Error: "+error.message;
 
 };
 
+// SAFE HTML
+
 function escapeHTML(value){
 
 return String(value??"").replace(/[&<>"']/g,c=>({
@@ -524,6 +618,8 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 }[c]));
 
 }
+
+// PROPERTY CARD
 
 function propertyCard(p){
 
@@ -539,8 +635,8 @@ ${photo}
 
 <p>Type: ${escapeHTML(p.type)}</p>
 <p>City: ${escapeHTML(p.city)}</p>
-<p>Address: ${escapeHTML(p.address)}</p>
-<p>Rent: ₹${Number(p.rent)||0}</p>
+<p>Locality / Address: ${escapeHTML(p.address)}</p>
+<p>Monthly Rent: ₹${Number(p.rent)||0}</p>
 <p>Security Deposit: ₹${Number(p.deposit)||0}</p>
 <p>BHK: ${escapeHTML(p.bhk||"-")}</p>
 <p>${escapeHTML(p.description||"")}</p>
@@ -551,36 +647,9 @@ ${photo}
 
 }
 
+// LOAD ALL PROPERTIES
+
 async function loadProperties(){
-
-try{
-
-const snapshot=await db.collection("properties")
-.orderBy("createdAt","desc")
-.limit(50)
-.get();
-
-const list=document.getElementById("propertyList");
-
-list.innerHTML="";
-
-snapshot.forEach(doc=>{
-list.innerHTML+=propertyCard(doc.data());
-});
-
-}catch(error){
-
-console.error("LOAD ERROR:",error);
-
-}
-
-}
-
-window.searchProperties=async function(){
-
-const city=document.getElementById("searchCity").value.trim().toLowerCase();
-
-const type=document.getElementById("searchType").value;
 
 try{
 
@@ -593,14 +662,115 @@ const list=document.getElementById("propertyList");
 
 list.innerHTML="";
 
+snapshot.forEach(doc=>{
+list.innerHTML+=propertyCard(doc.data());
+});
+
+if(snapshot.empty){
+list.innerHTML="<p style='text-align:center'>अभी कोई Property उपलब्ध नहीं है।</p>";
+}
+
+}catch(error){
+
+console.error("LOAD ERROR:",error);
+
+document.getElementById("propertyList").innerHTML=
+"<p style='text-align:center'>Property लोड नहीं हो सकी। कृपया दोबारा प्रयास करें।</p>";
+
+}
+
+}
+
+// SEARCH PROPERTIES WITH ALL FILTERS
+
+window.searchProperties=async function(){
+
+const city=document.getElementById("searchCity").value.trim().toLowerCase();
+const locality=document.getElementById("searchLocality").value.trim().toLowerCase();
+const type=document.getElementById("searchType").value;
+const minValue=document.getElementById("minRent").value;
+const maxValue=document.getElementById("maxRent").value;
+const bhkValue=document.getElementById("searchBhk").value;
+
+const minRent=minValue===""?null:Number(minValue);
+const maxRent=maxValue===""?null:Number(maxValue);
+
+const list=document.getElementById("propertyList");
+const status=document.getElementById("searchStatus");
+
+if(minRent!==null&&minRent<0){
+alert("Minimum Rent सही भरें।");
+return;
+}
+
+if(maxRent!==null&&maxRent<0){
+alert("Maximum Rent सही भरें।");
+return;
+}
+
+if(minRent!==null&&maxRent!==null&&minRent>maxRent){
+alert("Minimum Rent, Maximum Rent से अधिक नहीं हो सकता।");
+return;
+}
+
+try{
+
+status.innerText="Property खोजी जा रही हैं...";
+list.innerHTML="";
+
+const snapshot=await db.collection("properties")
+.orderBy("createdAt","desc")
+.limit(100)
+.get();
+
 let found=0;
 
 snapshot.forEach(doc=>{
 
 const p=doc.data();
-const propertyCity=(p.city||"").toLowerCase();
 
-if((!city||propertyCity.includes(city))&&(!type||p.type===type)){
+const propertyCity=String(p.city||"").toLowerCase();
+const propertyAddress=String(p.address||"").toLowerCase();
+const propertyType=String(p.type||"");
+const propertyRent=Number(p.rent)||0;
+const propertyBhk=String(p.bhk||"").toLowerCase();
+
+const cityMatch=!city||propertyCity.includes(city);
+
+const localityMatch=!locality||
+propertyAddress.includes(locality);
+
+const typeMatch=!type||propertyType===type;
+
+const minMatch=minRent===null||propertyRent>=minRent;
+
+const maxMatch=maxRent===null||propertyRent<=maxRent;
+
+let bhkMatch=true;
+
+if(bhkValue){
+
+const match=propertyBhk.match(/\d+/);
+const propertyBhkNumber=match?Number(match[0]):null;
+
+if(propertyBhkNumber===null){
+bhkMatch=false;
+}else if(bhkValue==="5"){
+bhkMatch=propertyBhkNumber>=5;
+}else{
+bhkMatch=propertyBhkNumber===Number(bhkValue);
+}
+
+}
+
+if(
+cityMatch&&
+localityMatch&&
+typeMatch&&
+minMatch&&
+maxMatch&&
+bhkMatch
+){
 
 list.innerHTML+=propertyCard(p);
 found++;
@@ -609,17 +779,44 @@ found++;
 
 });
 
+status.innerText="कुल "+found+" Property मिलीं।";
+
 if(!found){
-list.innerHTML="<p style='text-align:center'>कोई प्रॉपर्टी नहीं मिली।</p>";
+list.innerHTML="<p style='text-align:center'>आपके Filter के अनुसार कोई Property नहीं मिली।</p>";
 }
 
+document.getElementById("property").scrollIntoView({behavior:"smooth"});
+
 }catch(error){
+
+console.error("SEARCH ERROR:",error);
+
+status.innerText="Search में समस्या हुई।";
 
 alert("Search Error: "+error.message);
 
 }
 
 };
+
+// RESET ALL FILTERS
+
+window.resetSearch=function(){
+
+document.getElementById("searchCity").value="";
+document.getElementById("searchLocality").value="";
+document.getElementById("searchType").value="";
+document.getElementById("minRent").value="";
+document.getElementById("maxRent").value="";
+document.getElementById("searchBhk").value="";
+
+document.getElementById("searchStatus").innerText="";
+
+loadProperties();
+
+};
+
+// LOGOUT
 
 window.logout=async function(){
 
@@ -644,6 +841,8 @@ alert(error.message);
 }
 
 };
+
+// LOGIN SESSION CHECK
 
 auth.onAuthStateChanged(async function(user){
 
@@ -685,5 +884,6 @@ loadProperties();
 });
 
 </script>
+
 </body>
-  </html>
+</html>
