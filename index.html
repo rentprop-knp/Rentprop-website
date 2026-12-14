@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RentProp - Find Rent Own</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#222}
@@ -12,7 +11,7 @@ header{background:#073b83;color:white;padding:15px;text-align:center}
 header img{width:65px;height:65px;object-fit:contain}
 header h1{margin:5px}
 nav{background:#ff7900;padding:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-button{border:0;padding:10px 15px;border-radius:6px;background:#073b83;color:white;cursor:pointer}
+button{border:0;padding:10px 15px;border-radius:6px;background:#073b83;color:white;cursor:pointer;margin:3px}
 nav button{background:white;color:#073b83;font-weight:bold}
 .container{max-width:950px;margin:auto;padding:15px}
 .box,.card{background:white;padding:16px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #ddd}
@@ -22,14 +21,17 @@ textarea{min-height:75px}
 .card img{width:100%;max-height:230px;object-fit:cover;border-radius:8px}
 .card h3{color:#073b83}
 .small{font-size:13px;color:#666}
-.hidden{display:none}
+.hidden{display:none!important}
 .danger{background:#c62828}
 .orange{background:#ff7900}
 .green{background:#16833c}
+.message{padding:10px;border-radius:8px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#dcecff;margin-left:auto}
+.theirs{background:#eee;margin-right:auto}
+#chatMessages{max-height:55vh;overflow-y:auto;background:#f7f8fa;padding:10px;border-radius:8px}
 footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:25px}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -42,6 +44,7 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <button onclick="showHome()">Home</button>
 <button onclick="showLogin()">Login / Register</button>
 <button onclick="showFavourites()">My Favourites</button>
+<button id="navMessagesButton" class="hidden" onclick="showMyMessages()">My Messages</button>
 <button onclick="logout()">Logout</button>
 </nav>
 
@@ -50,10 +53,10 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <section id="homeSection">
 <div class="box">
 <h2>Find Your Property</h2>
-
 <div class="grid">
 <input id="searchCity" placeholder="City / शहर">
 <input id="searchArea" placeholder="Locality / Area">
+
 <select id="searchType">
 <option value="">All Property Types</option>
 <option>Room</option>
@@ -64,8 +67,10 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <option>Commercial</option>
 <option>Plot / Land</option>
 </select>
+
 <input id="minRent" type="number" placeholder="Minimum Rent">
 <input id="maxRent" type="number" placeholder="Maximum Rent">
+
 <select id="searchBHK">
 <option value="">Any BHK</option>
 <option>1 BHK</option>
@@ -85,6 +90,7 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <button id="postButton" onclick="showPostForm()">Post Property</button>
 <button id="myPropertiesButton" onclick="showMyProperties()">My Properties</button>
 <button onclick="showFavourites()">My Favourites</button>
+<button id="dashboardMessagesButton" class="green hidden" onclick="showMyMessages()">My Messages</button>
 </div>
 
 <h2>Latest Properties</h2>
@@ -94,7 +100,6 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <section id="loginSection" class="hidden">
 <div class="box">
 <h2>Register / Login</h2>
-
 <input id="userName" placeholder="Your Full Name">
 <input id="userPhone" type="tel" maxlength="10" placeholder="10 Digit Mobile Number">
 
@@ -105,7 +110,6 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 </select>
 
 <p class="small">मोबाइल नंबर पर OTP भेजा जाएगा।</p>
-
 <button onclick="sendOTP()">Send OTP</button>
 
 <div id="otpBox" class="hidden">
@@ -123,6 +127,7 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <h2>Post Your Property</h2>
 
 <input id="propertyTitle" placeholder="Property Title">
+
 <select id="propertyType">
 <option>Room</option>
 <option>Flat</option>
@@ -151,12 +156,19 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 
 <label>Upload Property Photo</label>
 <input id="propertyImage" type="file" accept="image/*">
-
 <img id="imagePreview" class="hidden" style="width:100%;max-height:180px;object-fit:contain">
+
+<hr>
+<h3>Contact Preference / संपर्क का विकल्प</h3>
+<p class="small">आपकी इच्छा है कि किरायेदार आपका नंबर देखें या RentProp पर Private Chat करें।</p>
+
+<select id="contactMode">
+<option value="chat">मोबाइल नंबर छिपाएँ — केवल Private Chat</option>
+<option value="phone">मोबाइल नंबर दिखाएँ — Call/WhatsApp के लिए</option>
+</select>
 
 <button onclick="postProperty()">Submit Property</button>
 <button class="danger" onclick="showHome()">Cancel</button>
-
 <p id="postMessage"></p>
 </div>
 </section>
@@ -169,6 +181,27 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <section id="favouriteSection" class="hidden">
 <h2>My Favourite Properties</h2>
 <div id="favouriteList"></div>
+</section>
+
+<section id="messagesSection" class="hidden">
+<div class="box">
+<h2>My Messages</h2>
+<p class="small">आपकी सभी Property Chats यहाँ दिखाई देंगी।</p>
+<button onclick="showHome()">Back to Home</button>
+<div id="conversationList">Loading...</div>
+</div>
+</section>
+
+<section id="chatSection" class="hidden">
+<div class="box">
+<h2 id="chatTitle">Private Chat</h2>
+<p id="chatPropertyInfo" class="small"></p>
+<button onclick="showMyMessages()">Back to Messages</button>
+<div id="chatMessages"></div>
+<textarea id="chatInput" maxlength="2000" placeholder="अपना मैसेज लिखें..."></textarea>
+<button class="green" onclick="sendChatMessage()">Send Message</button>
+<p id="chatStatus" class="small"></p>
+</div>
 </section>
 
 </div>
@@ -184,9 +217,7 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 
 <script>
 
-// FIREBASE CONFIGURATION
-
-const firebaseConfig = {
+const firebaseConfig={
 apiKey:"AIzaSyAPvJRBMc-eTIhI_OQ61Z2datiZWnlOA9g",
 authDomain:"rentprop-3b7a7.firebaseapp.com",
 databaseURL:"https://rentprop-3b7a7-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -199,22 +230,22 @@ measurementId:"G-2PZV2GH08T"
 
 firebase.initializeApp(firebaseConfig);
 
-const auth = firebase.auth();
-const db = firebase.firestore();
+const auth=firebase.auth();
+const db=firebase.firestore();
 
-let currentUser = null;
-let userProfile = null;
-let confirmationResult = null;
-let recaptchaVerifier = null;
-let selectedImage = "";
-let editingPropertyId = null;
-
-
-// SECTION CONTROL
+let currentUser=null;
+let userProfile=null;
+let confirmationResult=null;
+let recaptchaVerifier=null;
+let selectedImage="";
+let editingPropertyId=null;
+let activeConversationId=null;
+let messageUnsubscribe=null;
 
 function hideSections(){
-["homeSection","loginSection","postSection","mySection","favouriteSection"]
-.forEach(id=>document.getElementById(id).classList.add("hidden"));
+["homeSection","loginSection","postSection","mySection","favouriteSection","messagesSection","chatSection"].forEach(id=>{
+document.getElementById(id).classList.add("hidden");
+});
 }
 
 function showHome(){
@@ -229,111 +260,68 @@ document.getElementById("loginSection").classList.remove("hidden");
 }
 
 function showPostForm(){
-if(!currentUser || !userProfile) return alert("Please Login");
-
-if(!["Owner","Dealer"].includes(userProfile.role)){
-return alert("Only Owner and Dealer can post properties.");
-}
-
+if(!currentUser||!userProfile)return alert("Please Login");
+if(!["Owner","Dealer"].includes(userProfile.role))return alert("Only Owner and Dealer can post properties.");
 editingPropertyId=null;
 selectedImage="";
 clearPostForm();
-
 hideSections();
 document.getElementById("postSection").classList.remove("hidden");
 }
 
-
-// OTP LOGIN
-
 function sendOTP(){
-
 const phone=document.getElementById("userPhone").value.trim();
 const name=document.getElementById("userName").value.trim();
 
-if(!/^[6-9]\d{9}$/.test(phone)){
-alert("सही 10 अंकों का मोबाइल नंबर डालें।");
-return;
-}
-
-if(!name){
-alert("अपना नाम डालें।");
-return;
-}
+if(!/^[6-9]\d{9}$/.test(phone))return alert("सही 10 अंकों का मोबाइल नंबर डालें।");
+if(!name)return alert("अपना नाम डालें।");
 
 document.getElementById("loginMessage").innerText="Sending OTP...";
 
 try{
+if(recaptchaVerifier)recaptchaVerifier.clear();
 
-if(recaptchaVerifier){
-recaptchaVerifier.clear();
-}
-
-recaptchaVerifier=new firebase.auth.RecaptchaVerifier(
-"recaptcha-container",
-{size:"invisible"}
-);
+recaptchaVerifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
 
 recaptchaVerifier.render().then(()=>{
-
-auth.signInWithPhoneNumber("+91"+phone,recaptchaVerifier)
-.then(result=>{
+auth.signInWithPhoneNumber("+91"+phone,recaptchaVerifier).then(result=>{
 confirmationResult=result;
 document.getElementById("otpBox").classList.remove("hidden");
 document.getElementById("loginMessage").innerText="OTP sent successfully.";
-})
-.catch(error=>{
+}).catch(error=>{
 document.getElementById("loginMessage").innerText=error.message;
-if(recaptchaVerifier) recaptchaVerifier.clear();
+if(recaptchaVerifier)recaptchaVerifier.clear();
 recaptchaVerifier=null;
 });
-
 });
-
 }catch(error){
 document.getElementById("loginMessage").innerText=error.message;
 }
-
 }
 
 async function verifyOTP(){
-
 const code=document.getElementById("otpCode").value.trim();
 
-if(!confirmationResult){
-alert("पहले Send OTP पर क्लिक करें।");
-return;
-}
-
-if(!code){
-alert("OTP डालें।");
-return;
-}
+if(!confirmationResult)return alert("पहले Send OTP पर क्लिक करें।");
+if(!code)return alert("OTP डालें।");
 
 try{
-
 const result=await confirmationResult.confirm(code);
 currentUser=result.user;
 
-const uid=currentUser.uid;
-const userRef=db.collection("users").doc(uid);
+const userRef=db.collection("users").doc(currentUser.uid);
 const userDoc=await userRef.get();
 
 if(!userDoc.exists){
-
 userProfile={
 name:document.getElementById("userName").value.trim(),
 phone:currentUser.phoneNumber,
 role:document.getElementById("userRole").value,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 };
-
 await userRef.set(userProfile);
-
 }else{
-
 userProfile=userDoc.data();
-
 }
 
 alert("Login Successful!");
@@ -342,84 +330,56 @@ showDashboard();
 }catch(error){
 alert("OTP गलत है या Verification असफल हुआ: "+error.message);
 }
-
 }
 
-
-// AUTH STATE
-
 auth.onAuthStateChanged(async user=>{
-
 if(user){
-
 currentUser=user;
-
 try{
-
 const doc=await db.collection("users").doc(user.uid).get();
-
 if(doc.exists){
 userProfile=doc.data();
 showDashboard();
 }
-
 }catch(error){
 console.log(error);
 }
-
 }else{
-
 currentUser=null;
 userProfile=null;
 showHome();
-
 }
-
 });
 
-
-// DASHBOARD
-
 function showDashboard(){
-
 hideSections();
-
 document.getElementById("homeSection").classList.remove("hidden");
-
 document.getElementById("welcomeBox").classList.remove("hidden");
 
-document.getElementById("welcomeText").innerText=
-"Welcome "+(userProfile.name||"User")+" ("+userProfile.role+")";
+document.getElementById("welcomeText").innerText="Welcome "+(userProfile.name||"User")+" ("+userProfile.role+")";
 
-const isSeller=["Owner","Dealer"].includes(userProfile.role);
+const seller=["Owner","Dealer"].includes(userProfile.role);
 
-document.getElementById("postButton").classList.toggle("hidden",!isSeller);
-document.getElementById("myPropertiesButton").classList.toggle("hidden",!isSeller);
+document.getElementById("postButton").classList.toggle("hidden",!seller);
+document.getElementById("myPropertiesButton").classList.toggle("hidden",!seller);
+document.getElementById("dashboardMessagesButton").classList.toggle("hidden",!seller);
+document.getElementById("navMessagesButton").classList.toggle("hidden",!currentUser);
 
 loadProperties();
-
 }
 
-
-// IMAGE COMPRESSION
-
 document.getElementById("propertyImage").addEventListener("change",function(e){
-
 const file=e.target.files[0];
-
-if(!file) return;
+if(!file)return;
 
 const reader=new FileReader();
 
 reader.onload=function(event){
-
 const img=new Image();
 
 img.onload=function(){
-
 const canvas=document.createElement("canvas");
 const maxWidth=900;
-
 let width=img.width;
 let height=img.height;
 
@@ -431,98 +391,74 @@ width=maxWidth;
 canvas.width=width;
 canvas.height=height;
 
-const ctx=canvas.getContext("2d");
-ctx.drawImage(img,0,0,width,height);
+canvas.getContext("2d").drawImage(img,0,0,width,height);
 
 selectedImage=canvas.toDataURL("image/jpeg",0.65);
 
 document.getElementById("imagePreview").src=selectedImage;
 document.getElementById("imagePreview").classList.remove("hidden");
-
 };
 
 img.src=event.target.result;
-
 };
 
 reader.readAsDataURL(file);
-
 });
 
-
-// CLEAR FORM
-
 function clearPostForm(){
-
-["propertyTitle","propertyCity","propertyArea","propertyRent",
-"propertyDeposit","propertyDescription"].forEach(id=>{
+["propertyTitle","propertyCity","propertyArea","propertyRent","propertyDeposit","propertyDescription"].forEach(id=>{
 document.getElementById(id).value="";
 });
 
 document.getElementById("propertyImage").value="";
 document.getElementById("imagePreview").classList.add("hidden");
 document.getElementById("postMessage").innerText="";
-
+document.getElementById("propertyType").selectedIndex=0;
+document.getElementById("propertyBHK").value="";
+document.getElementById("contactMode").value="chat";
 }
-
-
-// POST PROPERTY
 
 async function postProperty(){
-
-if(!currentUser || !userProfile){
-return alert("Please Login");
-}
-
-if(!["Owner","Dealer"].includes(userProfile.role)){
-return alert("Only Owner and Dealer can post.");
-}
+if(!currentUser||!userProfile)return alert("Please Login");
+if(!["Owner","Dealer"].includes(userProfile.role))return alert("Only Owner and Dealer can post.");
 
 const title=document.getElementById("propertyTitle").value.trim();
 const city=document.getElementById("propertyCity").value.trim();
 const area=document.getElementById("propertyArea").value.trim();
 const rent=Number(document.getElementById("propertyRent").value);
 
-if(!title || !city || !area || !rent){
-alert("Title, City, Locality और Rent भरें।");
-return;
-}
+if(!title||!city||!area||!rent)return alert("Title, City, Locality और Rent भरें।");
+
+const contactMode=document.getElementById("contactMode").value;
 
 try{
-
-const propertyData={
-
-title:title,
+const data={
+title,
 type:document.getElementById("propertyType").value,
-city:city,
+city,
 address:area,
-rent:rent,
+rent,
 deposit:Number(document.getElementById("propertyDeposit").value)||0,
 bhk:document.getElementById("propertyBHK").value,
 description:document.getElementById("propertyDescription").value,
 imageData:selectedImage,
-
 ownerName:userProfile.name,
-ownerPhone:currentUser.phoneNumber,
 ownerId:currentUser.uid,
 role:userProfile.role,
-
+contactMode,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
-
 };
 
+if(contactMode==="phone")data.ownerPhone=currentUser.phoneNumber;
+
 if(editingPropertyId){
+if(contactMode==="chat")data.ownerPhone=firebase.firestore.FieldValue.delete();
 
-await db.collection("properties").doc(editingPropertyId).update(propertyData);
-
+await db.collection("properties").doc(editingPropertyId).update(data);
 alert("Property Updated Successfully!");
-
 }else{
-
-await db.collection("properties").add(propertyData);
-
+await db.collection("properties").add(data);
 alert("Property Posted Successfully!");
-
 }
 
 editingPropertyId=null;
@@ -530,101 +466,73 @@ clearPostForm();
 showDashboard();
 
 }catch(error){
-
 document.getElementById("postMessage").innerText=error.message;
-
 }
-
 }
-
-
-// PROPERTY CARD
 
 async function makePropertyCard(doc){
-
 const p=doc.data();
 const id=doc.id;
 
 let favouriteButton="";
-
-if(currentUser && userProfile && userProfile.role==="Tenant"){
-
-const fav=await db.collection("favourites")
-.doc(currentUser.uid).collection("items").doc(id).get();
-
-favouriteButton=`
-<button class="orange" onclick="toggleFavourite('${id}')">
-${fav.exists?"Remove Favourite":"❤️ Add Favourite"}
-</button>`;
-
-}
-
 let ownerButtons="";
+let contactButton="";
 
-if(currentUser && p.ownerId===currentUser.uid){
+if(currentUser&&userProfile&&userProfile.role==="Tenant"){
+const fav=await db.collection("favourites").doc(currentUser.uid).collection("items").doc(id).get();
 
-ownerButtons=`
-<button onclick="editProperty('${id}')">Edit</button>
-<button class="danger" onclick="deleteProperty('${id}')">Delete</button>`;
-
+favouriteButton=`<button class="orange" onclick="toggleFavourite('${id}')">${fav.exists?"Remove Favourite":"❤️ Add Favourite"}</button>`;
 }
 
-return `
+if(currentUser&&p.ownerId===currentUser.uid){
+ownerButtons=`<button onclick="editProperty('${id}')">Edit</button><button class="danger" onclick="deleteProperty('${id}')">Delete</button>`;
+}
 
-<div class="card">
+const mode=p.contactMode||(p.ownerPhone?"phone":"chat");
 
+if(mode==="phone"&&p.ownerPhone){
+contactButton=`<p><b>Contact:</b> ${escapeHTML(p.ownerPhone)}</p>`;
+}else if(p.ownerId!==(currentUser?currentUser.uid:"")){
+contactButton=currentUser&&userProfile&&userProfile.role==="Tenant"
+?`<button class="green" onclick="openChat('${id}')">Private Chat with Owner</button>`
+:`<button class="green" onclick="requireTenantLogin()">Login as Tenant to Chat</button>`;
+}
+
+return `<div class="card">
 ${p.imageData?`<img src="${p.imageData}" alt="Property Photo">`:""}
-
 <h3>${escapeHTML(p.title||"Property")}</h3>
-
 <p><b>Type:</b> ${escapeHTML(p.type||"")}</p>
 <p><b>City:</b> ${escapeHTML(p.city||"")}</p>
 <p><b>Locality:</b> ${escapeHTML(p.address||"")}</p>
-<p><b>Rent:</b> ₹${p.rent||0} / Month</p>
-<p><b>Deposit:</b> ₹${p.deposit||0}</p>
+<p><b>Rent:</b> ₹${Number(p.rent)||0} / Month</p>
+<p><b>Deposit:</b> ₹${Number(p.deposit)||0}</p>
 <p><b>BHK:</b> ${escapeHTML(p.bhk||"Not Applicable")}</p>
 <p>${escapeHTML(p.description||"")}</p>
-
 <p><b>Posted By:</b> ${escapeHTML(p.ownerName||"")}</p>
-
-<p><b>Contact:</b> ${escapeHTML(p.ownerPhone||"")}</p>
-
-${favouriteButton}
-${ownerButtons}
-
-</div>
-
-`;
-
+${contactButton}${favouriteButton}${ownerButtons}
+</div>`;
 }
 
-
-// ESCAPE HTML
+function requireTenantLogin(){
+alert("Private Chat के लिए Login करें और Tenant role चुनें।");
+showLogin();
+}
 
 function escapeHTML(value){
-
-return String(value).replace(/[&<>"']/g,function(char){
-return {
+return String(value).replace(/[&<>"']/g,char=>({
 "&":"&amp;",
 "<":"&lt;",
 ">":"&gt;",
 '"':"&quot;",
 "'":"&#39;"
-}[char];
-});
-
+}[char]));
 }
 
-
-// LOAD PROPERTIES
-
 async function renderProperties(query){
-
 const list=document.getElementById("propertyList");
 list.innerHTML="Loading...";
 
 try{
-
 const snapshot=await query.get();
 
 if(snapshot.empty){
@@ -633,36 +541,20 @@ return;
 }
 
 let html="";
-
-for(const doc of snapshot.docs){
-html+=await makePropertyCard(doc);
-}
+for(const doc of snapshot.docs)html+=await makePropertyCard(doc);
 
 list.innerHTML=html;
 
 }catch(error){
-
 list.innerHTML="Error: "+error.message;
-
 }
-
 }
 
 function loadProperties(){
-
-renderProperties(
-db.collection("properties").orderBy("createdAt","desc")
-);
-
+renderProperties(db.collection("properties").orderBy("createdAt","desc"));
 }
 
-
-// SEARCH
-
 function searchProperties(){
-
-let query=db.collection("properties");
-
 const city=document.getElementById("searchCity").value.trim().toLowerCase();
 const area=document.getElementById("searchArea").value.trim().toLowerCase();
 const type=document.getElementById("searchType").value;
@@ -671,49 +563,39 @@ const max=Number(document.getElementById("maxRent").value)||999999999;
 const bhk=document.getElementById("searchBHK").value;
 
 renderSearch(city,area,type,min,max,bhk);
-
 }
 
 async function renderSearch(city,area,type,min,max,bhk){
-
 const list=document.getElementById("propertyList");
 list.innerHTML="Searching...";
 
 try{
-
-const snapshot=await db.collection("properties")
-.orderBy("createdAt","desc").get();
+const snapshot=await db.collection("properties").orderBy("createdAt","desc").get();
 
 let html="";
 let count=0;
 
 for(const doc of snapshot.docs){
-
 const p=doc.data();
 
-if(city && !(p.city||"").toLowerCase().includes(city)) continue;
-if(area && !(p.address||"").toLowerCase().includes(area)) continue;
-if(type && p.type!==type) continue;
-if(Number(p.rent)<min || Number(p.rent)>max) continue;
-if(bhk && p.bhk!==bhk) continue;
+if(city&&!(p.city||"").toLowerCase().includes(city))continue;
+if(area&&!(p.address||"").toLowerCase().includes(area))continue;
+if(type&&p.type!==type)continue;
+if(Number(p.rent)<min||Number(p.rent)>max)continue;
+if(bhk&&p.bhk!==bhk)continue;
 
 html+=await makePropertyCard(doc);
 count++;
-
 }
 
 list.innerHTML=count?html:"No matching properties found.";
 
 }catch(error){
-
 list.innerHTML="Search Error: "+error.message;
-
 }
-
 }
 
 function resetSearch(){
-
 ["searchCity","searchArea","minRent","maxRent"].forEach(id=>{
 document.getElementById(id).value="";
 });
@@ -723,17 +605,10 @@ document.getElementById(id).value="";
 });
 
 loadProperties();
-
 }
-
-
-// MY PROPERTIES
 
 async function showMyProperties(){
-
-if(!currentUser || !["Owner","Dealer"].includes(userProfile.role)){
-return alert("यह सुविधा केवल Owner और Dealer के लिए है।");
-}
+if(!currentUser||!["Owner","Dealer"].includes(userProfile.role))return alert("यह सुविधा केवल Owner और Dealer के लिए है।");
 
 hideSections();
 document.getElementById("mySection").classList.remove("hidden");
@@ -742,9 +617,7 @@ const list=document.getElementById("myPropertyList");
 list.innerHTML="Loading...";
 
 try{
-
-const snapshot=await db.collection("properties")
-.where("ownerId","==",currentUser.uid).get();
+const snapshot=await db.collection("properties").where("ownerId","==",currentUser.uid).get();
 
 if(snapshot.empty){
 list.innerHTML="आपने अभी कोई Property पोस्ट नहीं की है।";
@@ -752,33 +625,23 @@ return;
 }
 
 let html="";
-
-for(const doc of snapshot.docs){
-html+=await makePropertyCard(doc);
-}
+for(const doc of snapshot.docs)html+=await makePropertyCard(doc);
 
 list.innerHTML=html;
 
 }catch(error){
 list.innerHTML=error.message;
 }
-
 }
 
-
-// EDIT PROPERTY
-
 async function editProperty(id){
-
 const doc=await db.collection("properties").doc(id).get();
 
-if(!doc.exists) return alert("Property not found.");
+if(!doc.exists)return alert("Property not found.");
 
 const p=doc.data();
 
-if(p.ownerId!==currentUser.uid){
-return alert("आप इस Property को Edit नहीं कर सकते।");
-}
+if(p.ownerId!==currentUser.uid)return alert("आप इस Property को Edit नहीं कर सकते।");
 
 editingPropertyId=id;
 selectedImage=p.imageData||"";
@@ -794,56 +657,38 @@ document.getElementById("propertyRent").value=p.rent||"";
 document.getElementById("propertyDeposit").value=p.deposit||"";
 document.getElementById("propertyBHK").value=p.bhk||"";
 document.getElementById("propertyDescription").value=p.description||"";
+document.getElementById("contactMode").value=p.contactMode||(p.ownerPhone?"phone":"chat");
 
 if(p.imageData){
 document.getElementById("imagePreview").src=p.imageData;
 document.getElementById("imagePreview").classList.remove("hidden");
 }
-
 }
 
-
-// DELETE PROPERTY
-
 async function deleteProperty(id){
-
-if(!confirm("क्या आप यह Property Delete करना चाहते हैं?")) return;
+if(!confirm("क्या आप यह Property Delete करना चाहते हैं?"))return;
 
 try{
-
 const ref=db.collection("properties").doc(id);
 const doc=await ref.get();
 
-if(!doc.exists || doc.data().ownerId!==currentUser.uid){
-return alert("आप इस Property को Delete नहीं कर सकते।");
-}
+if(!doc.exists||doc.data().ownerId!==currentUser.uid)return alert("आप इस Property को Delete नहीं कर सकते।");
 
 await ref.delete();
-
 alert("Property Deleted Successfully!");
-
 showMyProperties();
 
 }catch(error){
 alert(error.message);
 }
-
 }
-
-
-// FAVOURITES
 
 async function toggleFavourite(id){
+if(!currentUser||!userProfile||userProfile.role!=="Tenant")return alert("Favourite सुविधा Tenant के लिए है।");
 
-if(!currentUser || !userProfile || userProfile.role!=="Tenant"){
-return alert("Favourite सुविधा Tenant के लिए है।");
-}
-
-const ref=db.collection("favourites")
-.doc(currentUser.uid).collection("items").doc(id);
+const ref=db.collection("favourites").doc(currentUser.uid).collection("items").doc(id);
 
 try{
-
 const doc=await ref.get();
 
 if(doc.exists){
@@ -862,15 +707,10 @@ loadProperties();
 }catch(error){
 alert(error.message);
 }
-
 }
-
 
 async function showFavourites(){
-
-if(!currentUser || !userProfile){
-return alert("Please Login");
-}
+if(!currentUser||!userProfile)return alert("Please Login");
 
 hideSections();
 document.getElementById("favouriteSection").classList.remove("hidden");
@@ -879,9 +719,7 @@ const list=document.getElementById("favouriteList");
 list.innerHTML="Loading...";
 
 try{
-
-const snapshot=await db.collection("favourites")
-.doc(currentUser.uid).collection("items").get();
+const snapshot=await db.collection("favourites").doc(currentUser.uid).collection("items").get();
 
 if(snapshot.empty){
 list.innerHTML="अभी कोई Favourite Property नहीं है।";
@@ -891,14 +729,8 @@ return;
 let html="";
 
 for(const fav of snapshot.docs){
-
-const property=await db.collection("properties")
-.doc(fav.id).get();
-
-if(property.exists){
-html+=await makePropertyCard(property);
-}
-
+const property=await db.collection("properties").doc(fav.id).get();
+if(property.exists)html+=await makePropertyCard(property);
 }
 
 list.innerHTML=html||"No properties available.";
@@ -906,28 +738,192 @@ list.innerHTML=html||"No properties available.";
 }catch(error){
 list.innerHTML=error.message;
 }
-
 }
 
-
-// LOGOUT
-
-async function logout(){
+// Private chat: tenant starts a conversation only when owner selected chat-only contact.
+async function openChat(propertyId){
+if(!currentUser||!userProfile||userProfile.role!=="Tenant"){
+alert("Private Chat केवल Tenant account से शुरू की जा सकती है।");
+return showLogin();
+}
 
 try{
+const propDoc=await db.collection("properties").doc(propertyId).get();
+
+if(!propDoc.exists)return alert("Property उपलब्ध नहीं है।");
+
+const p=propDoc.data();
+const mode=p.contactMode||(p.ownerPhone?"phone":"chat");
+
+if(mode!=="chat")return alert("इस Property के Owner ने मोबाइल नंबर दिखाने का विकल्प चुना है।");
+if(p.ownerId===currentUser.uid)return alert("आप अपनी Property से Chat नहीं कर सकते।");
+
+const conversationId=propertyId+"_"+currentUser.uid;
+const ref=db.collection("conversations").doc(conversationId);
+const existing=await ref.get();
+
+if(!existing.exists){
+await ref.set({
+participants:[currentUser.uid,p.ownerId],
+tenantId:currentUser.uid,
+ownerId:p.ownerId,
+propertyId,
+propertyTitle:p.title||"Property",
+lastMessage:"",
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+}
+
+openConversation(conversationId,p.title||"Property");
+
+}catch(error){
+alert("Chat शुरू नहीं हो पाई: "+error.message);
+}
+}
+
+async function showMyMessages(){
+if(!currentUser||!userProfile)return alert("Please Login");
+
+if(messageUnsubscribe){
+messageUnsubscribe();
+messageUnsubscribe=null;
+}
+
+hideSections();
+document.getElementById("messagesSection").classList.remove("hidden");
+
+const list=document.getElementById("conversationList");
+list.innerHTML="Loading...";
+
+try{
+const snap=await db.collection("conversations").where("participants","array-contains",currentUser.uid).get();
+
+if(snap.empty){
+list.innerHTML="<p>अभी कोई Message नहीं है।</p>";
+return;
+}
+
+const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
+const at=a.updatedAt&&a.updatedAt.toMillis?a.updatedAt.toMillis():0;
+const bt=b.updatedAt&&b.updatedAt.toMillis?b.updatedAt.toMillis():0;
+return bt-at;
+});
+
+list.innerHTML=rows.map(c=>`
+<div class="card">
+<h3>${escapeHTML(c.propertyTitle||"Property")}</h3>
+<p>${escapeHTML(c.lastMessage||"नई बातचीत")}</p>
+<button onclick="openConversation('${c.id}')">Open Chat</button>
+</div>
+`).join("");
+
+}catch(error){
+list.innerHTML="Messages Error: "+error.message;
+}
+}
+
+function openConversation(conversationId){
+if(messageUnsubscribe){
+messageUnsubscribe();
+messageUnsubscribe=null;
+}
+
+activeConversationId=conversationId;
+
+hideSections();
+document.getElementById("chatSection").classList.remove("hidden");
+document.getElementById("chatMessages").innerHTML="Loading messages...";
+
+db.collection("conversations").doc(conversationId).get().then(c=>{
+document.getElementById("chatPropertyInfo").innerText="Property: "+(c.data().propertyTitle||"Property");
+});
+
+const msgRef=db.collection("conversations").doc(conversationId).collection("messages");
+
+messageUnsubscribe=msgRef.orderBy("createdAt","asc").onSnapshot(snapshot=>{
+const box=document.getElementById("chatMessages");
+box.innerHTML="";
+
+snapshot.forEach(doc=>{
+const m=doc.data();
+const mine=m.senderId===currentUser.uid;
+const div=document.createElement("div");
+
+div.className="message "+(mine?"mine":"theirs");
+
+const name=document.createElement("b");
+const body=document.createElement("div");
+
+name.textContent=mine?"You":(m.senderName||"User");
+body.textContent=m.text||"";
+
+div.appendChild(name);
+div.appendChild(body);
+box.appendChild(div);
+});
+
+box.scrollTop=box.scrollHeight;
+
+},error=>{
+document.getElementById("chatStatus").innerText="Chat Error: "+error.message;
+});
+}
+
+async function sendChatMessage(){
+if(!currentUser||!activeConversationId)return alert("पहले Chat खोलें।");
+
+const input=document.getElementById("chatInput");
+const textValue=input.value.trim();
+
+if(!textValue)return;
+
+const status=document.getElementById("chatStatus");
+status.innerText="Sending...";
+
+try{
+const convRef=db.collection("conversations").doc(activeConversationId);
+const msgRef=convRef.collection("messages");
+
+await msgRef.add({
+senderId:currentUser.uid,
+senderName:userProfile.name||"User",
+text:textValue,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+await convRef.update({
+lastMessage:textValue,
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+input.value="";
+status.innerText="Message sent.";
+
+}catch(error){
+status.innerText="Message नहीं भेजा जा सका: "+error.message;
+}
+}
+
+async function logout(){
+try{
+if(messageUnsubscribe){
+messageUnsubscribe();
+messageUnsubscribe=null;
+}
+
 await auth.signOut();
 alert("Logout Successful");
+
 }catch(error){
 alert(error.message);
 }
 
 showHome();
-
 }
 
 showHome();
 
 </script>
-
 </body>
-                           </html>
+</html>
