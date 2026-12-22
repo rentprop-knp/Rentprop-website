@@ -2,49 +2,57 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>RentProp - Find Rent Own</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#222}
 header{background:#073b83;color:white;padding:15px;text-align:center}
 header img{width:65px;height:65px;object-fit:contain}
-header h1{margin:5px}
-nav{background:#ff7900;padding:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-button{border:0;padding:10px 15px;border-radius:6px;background:#073b83;color:white;cursor:pointer;margin:3px}
+nav{background:#ff7900;padding:10px;display:flex;flex-wrap:wrap;justify-content:center}
+button{border:0;padding:11px 15px;border-radius:6px;background:#073b83;color:white;margin:4px;cursor:pointer}
 nav button{background:white;color:#073b83;font-weight:bold}
-.container{max-width:950px;margin:auto;padding:15px}
-.box,.card{background:white;padding:16px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #ddd}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:6px}
-textarea{min-height:75px}
+.container{max-width:950px;margin:auto;padding:12px}
+.box,.card{background:white;padding:15px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #ddd}
+input,select,textarea{
+width:100%;padding:13px;margin:7px 0;
+border:1px solid #bbb;border-radius:6px;
+font-size:16px;background:white;color:#222;
+}
+textarea{min-height:90px;resize:vertical}
+input,textarea{pointer-events:auto;user-select:text;-webkit-user-select:text}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .card img{width:100%;max-height:230px;object-fit:cover;border-radius:8px}
 .card h3{color:#073b83}
-.small{font-size:13px;color:#666}
 .hidden{display:none!important}
-.danger{background:#c62828}
-.orange{background:#ff7900}
+.small{font-size:13px;color:#666}
 .green{background:#16833c}
-.message{padding:10px;border-radius:8px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.orange{background:#ff7900}
+.danger{background:#c62828}
+#chatMessages{height:45vh;overflow-y:auto;background:#f2f4f7;padding:10px;border-radius:8px}
+.message{padding:10px;margin:8px 0;border-radius:8px;max-width:85%;overflow-wrap:anywhere}
 .mine{background:#dcecff;margin-left:auto}
-.theirs{background:#eee;margin-right:auto}
-#chatMessages{max-height:55vh;overflow-y:auto;background:#f7f8fa;padding:10px;border-radius:8px}
+.theirs{background:#fff;margin-right:auto}
+#chatInput{display:block;width:100%;min-height:55px;font-size:18px;position:relative;z-index:5;pointer-events:auto;touch-action:manipulation}
 footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:25px}
 </style>
 </head>
+
 <body>
 
 <header>
-<img src="rentprop-logo.png" alt="RentProp Logo">
+<img src="rentprop-logo.png" alt="RentProp">
 <h1>RentProp</h1>
-<p>Find Rent Own | किराये की प्रॉपर्टी आसानी से खोजें</p>
+<p>Find • Rent • Own</p>
+<p>Your Property Rental Partner</p>
 </header>
 
 <nav>
 <button onclick="showHome()">Home</button>
 <button onclick="showLogin()">Login / Register</button>
 <button onclick="showFavourites()">My Favourites</button>
-<button id="navMessagesButton" class="hidden" onclick="showMyMessages()">My Messages</button>
+<button id="navMessages" class="hidden" onclick="showMyMessages()">My Messages</button>
 <button onclick="logout()">Logout</button>
 </nav>
 
@@ -54,34 +62,22 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <div class="box">
 <h2>Find Your Property</h2>
 <div class="grid">
-<input id="searchCity" placeholder="City / शहर">
-<input id="searchArea" placeholder="Locality / Area">
-
+<input id="searchCity" placeholder="City / Locality / PIN Code">
 <select id="searchType">
-<option value="">All Property Types</option>
-<option>Room</option>
-<option>Flat</option>
-<option>House</option>
-<option>Shop</option>
-<option>Office</option>
-<option>Commercial</option>
-<option>Plot / Land</option>
+<option value="">All Properties</option>
+<option>Room</option><option>Flat</option><option>House</option>
+<option>Shop</option><option>Office</option>
+<option>Commercial</option><option>Plot / Land</option>
 </select>
-
-<input id="minRent" type="number" placeholder="Minimum Rent">
-<input id="maxRent" type="number" placeholder="Maximum Rent">
-
+<input id="minRent" type="number" placeholder="Minimum Budget">
+<input id="maxRent" type="number" placeholder="Maximum Budget">
 <select id="searchBHK">
 <option value="">Any BHK</option>
-<option>1 BHK</option>
-<option>2 BHK</option>
-<option>3 BHK</option>
-<option>4 BHK</option>
-<option>5 BHK</option>
+<option>1 BHK</option><option>2 BHK</option>
+<option>3 BHK</option><option>4 BHK</option>
 </select>
 </div>
-
-<button onclick="searchProperties()">Search Property</button>
+<button onclick="searchProperties()">Search</button>
 <button class="orange" onclick="resetSearch()">Reset</button>
 </div>
 
@@ -90,34 +86,34 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <button id="postButton" onclick="showPostForm()">Post Property</button>
 <button id="myPropertiesButton" onclick="showMyProperties()">My Properties</button>
 <button onclick="showFavourites()">My Favourites</button>
-<button id="dashboardMessagesButton" class="green hidden" onclick="showMyMessages()">My Messages</button>
+<button id="myMessagesButton" class="green" onclick="showMyMessages()">My Messages</button>
 </div>
 
 <h2>Latest Properties</h2>
-<div id="propertyList">Loading properties...</div>
+<div id="propertyList">Loading...</div>
 </section>
 
 <section id="loginSection" class="hidden">
 <div class="box">
-<h2>Register / Login</h2>
-<input id="userName" placeholder="Your Full Name">
+<h2>Login / Register</h2>
+<input id="userName" placeholder="Your Name">
 <input id="userPhone" type="tel" maxlength="10" placeholder="10 Digit Mobile Number">
 
+<label>Select Account Type</label>
 <select id="userRole">
 <option value="Tenant">Tenant</option>
-<option value="Owner">Property Owner</option>
-<option value="Dealer">Property Dealer</option>
+<option value="Owner">Owner</option>
+<option value="Dealer">Dealer</option>
 </select>
 
-<p class="small">मोबाइल नंबर पर OTP भेजा जाएगा।</p>
+<p class="small">हर बार Login करते समय अपना सही Account Type चुनें।</p>
 <button onclick="sendOTP()">Send OTP</button>
+<div id="recaptcha-container"></div>
 
 <div id="otpBox" class="hidden">
-<input id="otpCode" placeholder="Enter OTP">
+<input id="otpCode" type="number" placeholder="Enter OTP">
 <button onclick="verifyOTP()">Verify OTP & Login</button>
 </div>
-
-<div id="recaptcha-container"></div>
 <p id="loginMessage"></p>
 </div>
 </section>
@@ -125,17 +121,12 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <section id="postSection" class="hidden">
 <div class="box">
 <h2>Post Your Property</h2>
-
 <input id="propertyTitle" placeholder="Property Title">
 
 <select id="propertyType">
-<option>Room</option>
-<option>Flat</option>
-<option>House</option>
-<option>Shop</option>
-<option>Office</option>
-<option>Commercial</option>
-<option>Plot / Land</option>
+<option>Room</option><option>Flat</option><option>House</option>
+<option>Shop</option><option>Office</option>
+<option>Commercial</option><option>Plot / Land</option>
 </select>
 
 <input id="propertyCity" placeholder="City">
@@ -145,29 +136,23 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 
 <select id="propertyBHK">
 <option value="">BHK (If applicable)</option>
-<option>1 BHK</option>
-<option>2 BHK</option>
-<option>3 BHK</option>
-<option>4 BHK</option>
-<option>5 BHK</option>
+<option>1 BHK</option><option>2 BHK</option>
+<option>3 BHK</option><option>4 BHK</option>
 </select>
 
 <textarea id="propertyDescription" placeholder="Property Description"></textarea>
 
-<label>Upload Property Photo</label>
+<label>Property Photo</label>
 <input id="propertyImage" type="file" accept="image/*">
 <img id="imagePreview" class="hidden" style="width:100%;max-height:180px;object-fit:contain">
 
-<hr>
-<h3>Contact Preference / संपर्क का विकल्प</h3>
-<p class="small">आपकी इच्छा है कि किरायेदार आपका नंबर देखें या RentProp पर Private Chat करें।</p>
-
+<h3>Contact Preference</h3>
 <select id="contactMode">
-<option value="chat">मोबाइल नंबर छिपाएँ — केवल Private Chat</option>
-<option value="phone">मोबाइल नंबर दिखाएँ — Call/WhatsApp के लिए</option>
+<option value="chat">Hide Number - Private Chat Only</option>
+<option value="phone">Show Mobile Number</option>
 </select>
 
-<button onclick="postProperty()">Submit Property</button>
+<button onclick="postProperty()">Save Property</button>
 <button class="danger" onclick="showHome()">Cancel</button>
 <p id="postMessage"></p>
 </div>
@@ -179,28 +164,33 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 </section>
 
 <section id="favouriteSection" class="hidden">
-<h2>My Favourite Properties</h2>
+<h2>My Favourites</h2>
 <div id="favouriteList"></div>
 </section>
 
 <section id="messagesSection" class="hidden">
 <div class="box">
 <h2>My Messages</h2>
-<p class="small">आपकी सभी Property Chats यहाँ दिखाई देंगी।</p>
-<button onclick="showHome()">Back to Home</button>
-<div id="conversationList">Loading...</div>
+<div id="conversationList"></div>
+<button onclick="showHome()">Back Home</button>
 </div>
 </section>
 
 <section id="chatSection" class="hidden">
 <div class="box">
 <h2 id="chatTitle">Private Chat</h2>
-<p id="chatPropertyInfo" class="small"></p>
-<button onclick="showMyMessages()">Back to Messages</button>
+<p id="chatPropertyInfo"></p>
 <div id="chatMessages"></div>
-<textarea id="chatInput" maxlength="2000" placeholder="अपना मैसेज लिखें..."></textarea>
+
+<textarea id="chatInput"
+placeholder="यहाँ अपना मैसेज लिखें..."
+rows="3"
+autocomplete="off"
+></textarea>
+
 <button class="green" onclick="sendChatMessage()">Send Message</button>
-<p id="chatStatus" class="small"></p>
+<button onclick="showMyMessages()">Back to Messages</button>
+<p id="chatStatus"></p>
 </div>
 </section>
 
@@ -209,6 +199,7 @@ footer{text-align:center;background:#073b83;color:white;padding:18px;margin-top:
 <footer>
 <p>RentProp - Find Rent Own</p>
 <p>Contact: rentpropknp@gmail.com</p>
+<p>© 2026 RentProp</p>
 </footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -243,7 +234,8 @@ let activeConversationId=null;
 let messageUnsubscribe=null;
 
 function hideSections(){
-["homeSection","loginSection","postSection","mySection","favouriteSection","messagesSection","chatSection"].forEach(id=>{
+["homeSection","loginSection","postSection","mySection",
+"favouriteSection","messagesSection","chatSection"].forEach(id=>{
 document.getElementById(id).classList.add("hidden");
 });
 }
@@ -260,10 +252,11 @@ document.getElementById("loginSection").classList.remove("hidden");
 }
 
 function showPostForm(){
-if(!currentUser||!userProfile)return alert("Please Login");
-if(!["Owner","Dealer"].includes(userProfile.role))return alert("Only Owner and Dealer can post properties.");
+if(!currentUser)return showLogin();
+if(!["Owner","Dealer"].includes(userProfile.role))
+return alert("केवल Owner और Dealer Property पोस्ट कर सकते हैं।");
+
 editingPropertyId=null;
-selectedImage="";
 clearPostForm();
 hideSections();
 document.getElementById("postSection").classList.remove("hidden");
@@ -273,7 +266,7 @@ function sendOTP(){
 const phone=document.getElementById("userPhone").value.trim();
 const name=document.getElementById("userName").value.trim();
 
-if(!/^[6-9]\d{9}$/.test(phone))return alert("सही 10 अंकों का मोबाइल नंबर डालें।");
+if(!/^[6-9]\d{9}$/.test(phone))return alert("सही मोबाइल नंबर डालें।");
 if(!name)return alert("अपना नाम डालें।");
 
 document.getElementById("loginMessage").innerText="Sending OTP...";
@@ -281,19 +274,20 @@ document.getElementById("loginMessage").innerText="Sending OTP...";
 try{
 if(recaptchaVerifier)recaptchaVerifier.clear();
 
-recaptchaVerifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
+recaptchaVerifier=new firebase.auth.RecaptchaVerifier(
+"recaptcha-container",{size:"invisible"}
+);
 
-recaptchaVerifier.render().then(()=>{
-auth.signInWithPhoneNumber("+91"+phone,recaptchaVerifier).then(result=>{
+auth.signInWithPhoneNumber("+91"+phone,recaptchaVerifier)
+.then(result=>{
 confirmationResult=result;
 document.getElementById("otpBox").classList.remove("hidden");
-document.getElementById("loginMessage").innerText="OTP sent successfully.";
-}).catch(error=>{
+document.getElementById("loginMessage").innerText="OTP sent.";
+})
+.catch(error=>{
 document.getElementById("loginMessage").innerText=error.message;
-if(recaptchaVerifier)recaptchaVerifier.clear();
-recaptchaVerifier=null;
 });
-});
+
 }catch(error){
 document.getElementById("loginMessage").innerText=error.message;
 }
@@ -302,33 +296,33 @@ document.getElementById("loginMessage").innerText=error.message;
 async function verifyOTP(){
 const code=document.getElementById("otpCode").value.trim();
 
-if(!confirmationResult)return alert("पहले Send OTP पर क्लिक करें।");
+if(!confirmationResult)return alert("पहले Send OTP करें।");
 if(!code)return alert("OTP डालें।");
 
 try{
 const result=await confirmationResult.confirm(code);
 currentUser=result.user;
 
+const name=document.getElementById("userName").value.trim();
+const role=document.getElementById("userRole").value;
+
 const userRef=db.collection("users").doc(currentUser.uid);
-const userDoc=await userRef.get();
 
-if(!userDoc.exists){
 userProfile={
-name:document.getElementById("userName").value.trim(),
+name:name,
 phone:currentUser.phoneNumber,
-role:document.getElementById("userRole").value,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
+role:role,
+uid:currentUser.uid,
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
 };
-await userRef.set(userProfile);
-}else{
-userProfile=userDoc.data();
-}
 
-alert("Login Successful!");
+await userRef.set(userProfile,{merge:true});
+
+alert("Login Successful! Account: "+role);
 showDashboard();
 
 }catch(error){
-alert("OTP गलत है या Verification असफल हुआ: "+error.message);
+alert("Login Error: "+error.message);
 }
 }
 
@@ -341,9 +335,7 @@ if(doc.exists){
 userProfile=doc.data();
 showDashboard();
 }
-}catch(error){
-console.log(error);
-}
+}catch(error){console.log(error);}
 }else{
 currentUser=null;
 userProfile=null;
@@ -352,18 +344,20 @@ showHome();
 });
 
 function showDashboard(){
+if(!userProfile)return;
 hideSections();
 document.getElementById("homeSection").classList.remove("hidden");
 document.getElementById("welcomeBox").classList.remove("hidden");
 
-document.getElementById("welcomeText").innerText="Welcome "+(userProfile.name||"User")+" ("+userProfile.role+")";
+document.getElementById("welcomeText").innerText=
+"Welcome "+userProfile.name+" ("+userProfile.role+")";
 
 const seller=["Owner","Dealer"].includes(userProfile.role);
 
 document.getElementById("postButton").classList.toggle("hidden",!seller);
 document.getElementById("myPropertiesButton").classList.toggle("hidden",!seller);
-document.getElementById("dashboardMessagesButton").classList.toggle("hidden",!seller);
-document.getElementById("navMessagesButton").classList.toggle("hidden",!currentUser);
+document.getElementById("myMessagesButton").classList.toggle("hidden",!seller);
+document.getElementById("navMessages").classList.remove("hidden");
 
 loadProperties();
 }
@@ -376,68 +370,56 @@ const reader=new FileReader();
 
 reader.onload=function(event){
 const img=new Image();
-
 img.onload=function(){
 const canvas=document.createElement("canvas");
-const maxWidth=900;
-let width=img.width;
-let height=img.height;
+let w=img.width,h=img.height;
+const max=900;
 
-if(width>maxWidth){
-height=height*(maxWidth/width);
-width=maxWidth;
-}
+if(w>max){h=h*max/w;w=max;}
 
-canvas.width=width;
-canvas.height=height;
-
-canvas.getContext("2d").drawImage(img,0,0,width,height);
+canvas.width=w;
+canvas.height=h;
+canvas.getContext("2d").drawImage(img,0,0,w,h);
 
 selectedImage=canvas.toDataURL("image/jpeg",0.65);
-
 document.getElementById("imagePreview").src=selectedImage;
 document.getElementById("imagePreview").classList.remove("hidden");
 };
-
 img.src=event.target.result;
 };
-
 reader.readAsDataURL(file);
 });
 
 function clearPostForm(){
-["propertyTitle","propertyCity","propertyArea","propertyRent","propertyDeposit","propertyDescription"].forEach(id=>{
+["propertyTitle","propertyCity","propertyArea","propertyRent",
+"propertyDeposit","propertyDescription"].forEach(id=>{
 document.getElementById(id).value="";
 });
-
 document.getElementById("propertyImage").value="";
 document.getElementById("imagePreview").classList.add("hidden");
-document.getElementById("postMessage").innerText="";
-document.getElementById("propertyType").selectedIndex=0;
-document.getElementById("propertyBHK").value="";
 document.getElementById("contactMode").value="chat";
+document.getElementById("postMessage").innerText="";
+selectedImage="";
 }
 
 async function postProperty(){
-if(!currentUser||!userProfile)return alert("Please Login");
-if(!["Owner","Dealer"].includes(userProfile.role))return alert("Only Owner and Dealer can post.");
+if(!currentUser)return showLogin();
 
 const title=document.getElementById("propertyTitle").value.trim();
 const city=document.getElementById("propertyCity").value.trim();
 const area=document.getElementById("propertyArea").value.trim();
 const rent=Number(document.getElementById("propertyRent").value);
 
-if(!title||!city||!area||!rent)return alert("Title, City, Locality और Rent भरें।");
+if(!title||!city||!area||!rent)return alert("सभी जरूरी जानकारी भरें।");
 
-const contactMode=document.getElementById("contactMode").value;
+const mode=document.getElementById("contactMode").value;
 
-try{
 const data={
-title,
+title:title,
 type:document.getElementById("propertyType").value,
-city,
+city:city,
 address:area,
-rent,
+rent:rent,
 deposit:Number(document.getElementById("propertyDeposit").value)||0,
 bhk:document.getElementById("propertyBHK").value,
 description:document.getElementById("propertyDescription").value,
@@ -445,207 +427,147 @@ imageData:selectedImage,
 ownerName:userProfile.name,
 ownerId:currentUser.uid,
 role:userProfile.role,
-contactMode,
+contactMode:mode,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 };
 
-if(contactMode==="phone")data.ownerPhone=currentUser.phoneNumber;
+if(mode==="phone")data.ownerPhone=currentUser.phoneNumber;
+else data.ownerPhone=firebase.firestore.FieldValue.delete();
 
+try{
 if(editingPropertyId){
-if(contactMode==="chat")data.ownerPhone=firebase.firestore.FieldValue.delete();
-
 await db.collection("properties").doc(editingPropertyId).update(data);
-alert("Property Updated Successfully!");
+alert("Property Updated!");
 }else{
+if(mode==="chat")delete data.ownerPhone;
 await db.collection("properties").add(data);
-alert("Property Posted Successfully!");
+alert("Property Posted!");
 }
-
 editingPropertyId=null;
 clearPostForm();
 showDashboard();
-
 }catch(error){
 document.getElementById("postMessage").innerText=error.message;
 }
+}
+
+function escapeHTML(value){
+return String(value||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
 async function makePropertyCard(doc){
 const p=doc.data();
 const id=doc.id;
 
-let favouriteButton="";
-let ownerButtons="";
-let contactButton="";
-
-if(currentUser&&userProfile&&userProfile.role==="Tenant"){
-const fav=await db.collection("favourites").doc(currentUser.uid).collection("items").doc(id).get();
-
-favouriteButton=`<button class="orange" onclick="toggleFavourite('${id}')">${fav.exists?"Remove Favourite":"❤️ Add Favourite"}</button>`;
-}
-
-if(currentUser&&p.ownerId===currentUser.uid){
-ownerButtons=`<button onclick="editProperty('${id}')">Edit</button><button class="danger" onclick="deleteProperty('${id}')">Delete</button>`;
-}
+let contact="";
+let actions="";
 
 const mode=p.contactMode||(p.ownerPhone?"phone":"chat");
 
 if(mode==="phone"&&p.ownerPhone){
-contactButton=`<p><b>Contact:</b> ${escapeHTML(p.ownerPhone)}</p>`;
-}else if(p.ownerId!==(currentUser?currentUser.uid:"")){
-contactButton=currentUser&&userProfile&&userProfile.role==="Tenant"
+contact="<p><b>Contact:</b> "+escapeHTML(p.ownerPhone)+"</p>";
+}else if(p.ownerId!==currentUser?.uid){
+contact=currentUser&&userProfile?.role==="Tenant"
 ?`<button class="green" onclick="openChat('${id}')">Private Chat with Owner</button>`
-:`<button class="green" onclick="requireTenantLogin()">Login as Tenant to Chat</button>`;
+:"<p>Private Chat के लिए Tenant Login करें।</p>";
+}
+
+if(currentUser&&p.ownerId===currentUser.uid){
+actions=`<button onclick="editProperty('${id}')">Edit</button>
+<button class="danger" onclick="deleteProperty('${id}')">Delete</button>`;
+}
+
+let fav="";
+if(currentUser&&userProfile?.role==="Tenant"){
+const f=await db.collection("favourites").doc(currentUser.uid)
+.collection("items").doc(id).get();
+
+fav=`<button class="orange" onclick="toggleFavourite('${id}')">${f.exists?"Remove Favourite":"❤️ Favourite"}</button>`;
 }
 
 return `<div class="card">
-${p.imageData?`<img src="${p.imageData}" alt="Property Photo">`:""}
-<h3>${escapeHTML(p.title||"Property")}</h3>
-<p><b>Type:</b> ${escapeHTML(p.type||"")}</p>
-<p><b>City:</b> ${escapeHTML(p.city||"")}</p>
-<p><b>Locality:</b> ${escapeHTML(p.address||"")}</p>
-<p><b>Rent:</b> ₹${Number(p.rent)||0} / Month</p>
-<p><b>Deposit:</b> ₹${Number(p.deposit)||0}</p>
-<p><b>BHK:</b> ${escapeHTML(p.bhk||"Not Applicable")}</p>
-<p>${escapeHTML(p.description||"")}</p>
-<p><b>Posted By:</b> ${escapeHTML(p.ownerName||"")}</p>
-${contactButton}${favouriteButton}${ownerButtons}
+${p.imageData?`<img src="${p.imageData}">`:""}
+<h3>${escapeHTML(p.title)}</h3>
+<p>Type: ${escapeHTML(p.type)}</p>
+<p>City: ${escapeHTML(p.city)}</p>
+<p>Address: ${escapeHTML(p.address)}</p>
+<p>Rent: ₹${Number(p.rent)||0}</p>
+<p>Deposit: ₹${Number(p.deposit)||0}</p>
+<p>BHK: ${escapeHTML(p.bhk)}</p>
+<p>${escapeHTML(p.description)}</p>
+<p>Posted By: ${escapeHTML(p.ownerName)}</p>
+${contact}${fav}${actions}
 </div>`;
 }
 
-function requireTenantLogin(){
-alert("Private Chat के लिए Login करें और Tenant role चुनें।");
-showLogin();
-}
-
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[char]));
-}
-
-async function renderProperties(query){
+async function loadProperties(){
 const list=document.getElementById("propertyList");
 list.innerHTML="Loading...";
-
 try{
-const snapshot=await query.get();
-
-if(snapshot.empty){
-list.innerHTML="<p>No properties found.</p>";
-return;
-}
-
+const snap=await db.collection("properties").orderBy("createdAt","desc").get();
+if(snap.empty){list.innerHTML="No Properties Found";return;}
 let html="";
-for(const doc of snapshot.docs)html+=await makePropertyCard(doc);
-
+for(const doc of snap.docs)html+=await makePropertyCard(doc);
 list.innerHTML=html;
-
-}catch(error){
-list.innerHTML="Error: "+error.message;
-}
+}catch(error){list.innerHTML=error.message;}
 }
 
-function loadProperties(){
-renderProperties(db.collection("properties").orderBy("createdAt","desc"));
-}
-
-function searchProperties(){
+async function searchProperties(){
 const city=document.getElementById("searchCity").value.trim().toLowerCase();
-const area=document.getElementById("searchArea").value.trim().toLowerCase();
 const type=document.getElementById("searchType").value;
 const min=Number(document.getElementById("minRent").value)||0;
 const max=Number(document.getElementById("maxRent").value)||999999999;
 const bhk=document.getElementById("searchBHK").value;
 
-renderSearch(city,area,type,min,max,bhk);
-}
-
-async function renderSearch(city,area,type,min,max,bhk){
-const list=document.getElementById("propertyList");
-list.innerHTML="Searching...";
-
 try{
-const snapshot=await db.collection("properties").orderBy("createdAt","desc").get();
+const snap=await db.collection("properties").get();
+let html="",count=0;
 
-let html="";
-let count=0;
-
-for(const doc of snapshot.docs){
+for(const doc of snap.docs){
 const p=doc.data();
-
 if(city&&!(p.city||"").toLowerCase().includes(city))continue;
-if(area&&!(p.address||"").toLowerCase().includes(area))continue;
 if(type&&p.type!==type)continue;
 if(Number(p.rent)<min||Number(p.rent)>max)continue;
 if(bhk&&p.bhk!==bhk)continue;
-
 html+=await makePropertyCard(doc);
 count++;
 }
-
-list.innerHTML=count?html:"No matching properties found.";
-
-}catch(error){
-list.innerHTML="Search Error: "+error.message;
-}
+document.getElementById("propertyList").innerHTML=count?html:"No matching properties.";
+}catch(error){alert(error.message);}
 }
 
 function resetSearch(){
-["searchCity","searchArea","minRent","maxRent"].forEach(id=>{
-document.getElementById(id).value="";
-});
-
-["searchType","searchBHK"].forEach(id=>{
-document.getElementById(id).value="";
-});
-
+["searchCity","minRent","maxRent"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("searchType").value="";
+document.getElementById("searchBHK").value="";
 loadProperties();
 }
 
 async function showMyProperties(){
-if(!currentUser||!["Owner","Dealer"].includes(userProfile.role))return alert("यह सुविधा केवल Owner और Dealer के लिए है।");
-
 hideSections();
 document.getElementById("mySection").classList.remove("hidden");
-
 const list=document.getElementById("myPropertyList");
 list.innerHTML="Loading...";
 
 try{
-const snapshot=await db.collection("properties").where("ownerId","==",currentUser.uid).get();
-
-if(snapshot.empty){
-list.innerHTML="आपने अभी कोई Property पोस्ट नहीं की है।";
-return;
-}
-
+const snap=await db.collection("properties").where("ownerId","==",currentUser.uid).get();
 let html="";
-for(const doc of snapshot.docs)html+=await makePropertyCard(doc);
-
-list.innerHTML=html;
-
-}catch(error){
-list.innerHTML=error.message;
-}
+for(const doc of snap.docs)html+=await makePropertyCard(doc);
+list.innerHTML=html||"No Properties Posted.";
+}catch(error){list.innerHTML=error.message;}
 }
 
 async function editProperty(id){
 const doc=await db.collection("properties").doc(id).get();
-
-if(!doc.exists)return alert("Property not found.");
+if(!doc.exists)return;
 
 const p=doc.data();
-
-if(p.ownerId!==currentUser.uid)return alert("आप इस Property को Edit नहीं कर सकते।");
+if(p.ownerId!==currentUser.uid)return alert("Not allowed.");
 
 editingPropertyId=id;
 selectedImage=p.imageData||"";
-
 hideSections();
 document.getElementById("postSection").classList.remove("hidden");
 
@@ -666,97 +588,61 @@ document.getElementById("imagePreview").classList.remove("hidden");
 }
 
 async function deleteProperty(id){
-if(!confirm("क्या आप यह Property Delete करना चाहते हैं?"))return;
-
+if(!confirm("Delete this property?"))return;
 try{
-const ref=db.collection("properties").doc(id);
-const doc=await ref.get();
-
-if(!doc.exists||doc.data().ownerId!==currentUser.uid)return alert("आप इस Property को Delete नहीं कर सकते।");
-
-await ref.delete();
-alert("Property Deleted Successfully!");
+await db.collection("properties").doc(id).delete();
 showMyProperties();
-
-}catch(error){
-alert(error.message);
-}
+}catch(error){alert(error.message);}
 }
 
 async function toggleFavourite(id){
-if(!currentUser||!userProfile||userProfile.role!=="Tenant")return alert("Favourite सुविधा Tenant के लिए है।");
+if(!currentUser||userProfile.role!=="Tenant")return alert("Tenant Login जरूरी है।");
 
 const ref=db.collection("favourites").doc(currentUser.uid).collection("items").doc(id);
 
 try{
 const doc=await ref.get();
-
-if(doc.exists){
-await ref.delete();
-alert("Favourite से हटा दिया गया।");
-}else{
-await ref.set({
-propertyId:id,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
-alert("Favourite में सेव हो गया।");
-}
-
+if(doc.exists)await ref.delete();
+else await ref.set({propertyId:id,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 loadProperties();
-
-}catch(error){
-alert(error.message);
-}
+}catch(error){alert(error.message);}
 }
 
 async function showFavourites(){
-if(!currentUser||!userProfile)return alert("Please Login");
+if(!currentUser)return showLogin();
 
 hideSections();
 document.getElementById("favouriteSection").classList.remove("hidden");
-
 const list=document.getElementById("favouriteList");
 list.innerHTML="Loading...";
 
 try{
-const snapshot=await db.collection("favourites").doc(currentUser.uid).collection("items").get();
-
-if(snapshot.empty){
-list.innerHTML="अभी कोई Favourite Property नहीं है।";
-return;
-}
-
+const snap=await db.collection("favourites").doc(currentUser.uid).collection("items").get();
 let html="";
-
-for(const fav of snapshot.docs){
-const property=await db.collection("properties").doc(fav.id).get();
-if(property.exists)html+=await makePropertyCard(property);
+for(const f of snap.docs){
+const p=await db.collection("properties").doc(f.id).get();
+if(p.exists)html+=await makePropertyCard(p);
+}
+list.innerHTML=html||"No Favourite Properties.";
+}catch(error){list.innerHTML=error.message;}
 }
 
-list.innerHTML=html||"No properties available.";
+// PRIVATE CHAT
 
-}catch(error){
-list.innerHTML=error.message;
-}
-}
-
-// Private chat: tenant starts a conversation only when owner selected chat-only contact.
 async function openChat(propertyId){
-if(!currentUser||!userProfile||userProfile.role!=="Tenant"){
-alert("Private Chat केवल Tenant account से शुरू की जा सकती है।");
+if(!currentUser||userProfile.role!=="Tenant"){
+alert("Tenant Account से Login करें।");
 return showLogin();
 }
 
 try{
-const propDoc=await db.collection("properties").doc(propertyId).get();
+const property=await db.collection("properties").doc(propertyId).get();
+if(!property.exists)return alert("Property not found.");
 
-if(!propDoc.exists)return alert("Property उपलब्ध नहीं है।");
+const p=property.data();
 
-const p=propDoc.data();
-const mode=p.contactMode||(p.ownerPhone?"phone":"chat");
-
-if(mode!=="chat")return alert("इस Property के Owner ने मोबाइल नंबर दिखाने का विकल्प चुना है।");
-if(p.ownerId===currentUser.uid)return alert("आप अपनी Property से Chat नहीं कर सकते।");
+if(p.contactMode!=="chat")return alert("इस Property पर Private Chat उपलब्ध नहीं है।");
+if(p.ownerId===currentUser.uid)return alert("अपनी Property पर Chat नहीं कर सकते।");
 
 const conversationId=propertyId+"_"+currentUser.uid;
 const ref=db.collection("conversations").doc(conversationId);
@@ -767,7 +653,7 @@ await ref.set({
 participants:[currentUser.uid,p.ownerId],
 tenantId:currentUser.uid,
 ownerId:p.ownerId,
-propertyId,
+propertyId:propertyId,
 propertyTitle:p.title||"Property",
 lastMessage:"",
 createdAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -775,20 +661,15 @@ updatedAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 }
 
-openConversation(conversationId,p.title||"Property");
+openConversation(conversationId);
 
-}catch(error){
-alert("Chat शुरू नहीं हो पाई: "+error.message);
-}
+}catch(error){alert("Chat Error: "+error.message);}
 }
 
 async function showMyMessages(){
-if(!currentUser||!userProfile)return alert("Please Login");
+if(!currentUser)return showLogin();
 
-if(messageUnsubscribe){
-messageUnsubscribe();
-messageUnsubscribe=null;
-}
+if(messageUnsubscribe){messageUnsubscribe();messageUnsubscribe=null;}
 
 hideSections();
 document.getElementById("messagesSection").classList.remove("hidden");
@@ -797,128 +678,110 @@ const list=document.getElementById("conversationList");
 list.innerHTML="Loading...";
 
 try{
-const snap=await db.collection("conversations").where("participants","array-contains",currentUser.uid).get();
+const snap=await db.collection("conversations")
+.where("participants","array-contains",currentUser.uid).get();
 
-if(snap.empty){
-list.innerHTML="<p>अभी कोई Message नहीं है।</p>";
-return;
-}
+if(snap.empty){list.innerHTML="No Messages Yet.";return;}
 
-const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
-const at=a.updatedAt&&a.updatedAt.toMillis?a.updatedAt.toMillis():0;
-const bt=b.updatedAt&&b.updatedAt.toMillis?b.updatedAt.toMillis():0;
-return bt-at;
+let html="";
+snap.forEach(doc=>{
+const c=doc.data();
+html+=`<div class="card">
+<h3>${escapeHTML(c.propertyTitle)}</h3>
+<p>${escapeHTML(c.lastMessage||"New Conversation")}</p>
+<button onclick="openConversation('${doc.id}')">Open Chat</button>
+</div>`;
 });
+list.innerHTML=html;
 
-list.innerHTML=rows.map(c=>`
-<div class="card">
-<h3>${escapeHTML(c.propertyTitle||"Property")}</h3>
-<p>${escapeHTML(c.lastMessage||"नई बातचीत")}</p>
-<button onclick="openConversation('${c.id}')">Open Chat</button>
-</div>
-`).join("");
-
-}catch(error){
-list.innerHTML="Messages Error: "+error.message;
-}
+}catch(error){list.innerHTML=error.message;}
 }
 
-function openConversation(conversationId){
-if(messageUnsubscribe){
-messageUnsubscribe();
-messageUnsubscribe=null;
-}
+function openConversation(id){
+if(messageUnsubscribe){messageUnsubscribe();messageUnsubscribe=null;}
 
-activeConversationId=conversationId;
-
+activeConversationId=id;
 hideSections();
 document.getElementById("chatSection").classList.remove("hidden");
-document.getElementById("chatMessages").innerHTML="Loading messages...";
 
-db.collection("conversations").doc(conversationId).get().then(c=>{
-document.getElementById("chatPropertyInfo").innerText="Property: "+(c.data().propertyTitle||"Property");
+const input=document.getElementById("chatInput");
+input.value="";
+
+db.collection("conversations").doc(id).get().then(doc=>{
+if(doc.exists){
+document.getElementById("chatTitle").innerText="Private Chat";
+document.getElementById("chatPropertyInfo").innerText=
+"Property: "+(doc.data().propertyTitle||"Property");
+}
 });
 
-const msgRef=db.collection("conversations").doc(conversationId).collection("messages");
+const ref=db.collection("conversations").doc(id).collection("messages");
 
-messageUnsubscribe=msgRef.orderBy("createdAt","asc").onSnapshot(snapshot=>{
+messageUnsubscribe=ref.orderBy("createdAt","asc").onSnapshot(snapshot=>{
 const box=document.getElementById("chatMessages");
 box.innerHTML="";
 
 snapshot.forEach(doc=>{
 const m=doc.data();
-const mine=m.senderId===currentUser.uid;
 const div=document.createElement("div");
-
-div.className="message "+(mine?"mine":"theirs");
+div.className="message "+(m.senderId===currentUser.uid?"mine":"theirs");
 
 const name=document.createElement("b");
-const body=document.createElement("div");
+name.textContent=m.senderId===currentUser.uid?"You":(m.senderName||"User");
 
-name.textContent=mine?"You":(m.senderName||"User");
-body.textContent=m.text||"";
+const text=document.createElement("div");
+text.textContent=m.text||"";
 
 div.appendChild(name);
-div.appendChild(body);
+div.appendChild(text);
 box.appendChild(div);
 });
 
 box.scrollTop=box.scrollHeight;
-
 },error=>{
-document.getElementById("chatStatus").innerText="Chat Error: "+error.message;
+document.getElementById("chatStatus").innerText=error.message;
 });
+
+// Chat खुलने के बाद Message Box को सक्रिय करें।
+setTimeout(()=>{
+input.focus();
+},500);
 }
 
 async function sendChatMessage(){
-if(!currentUser||!activeConversationId)return alert("पहले Chat खोलें।");
+if(!activeConversationId||!currentUser)return alert("पहले Chat खोलें।");
 
 const input=document.getElementById("chatInput");
-const textValue=input.value.trim();
+const message=input.value.trim();
 
-if(!textValue)return;
-
-const status=document.getElementById("chatStatus");
-status.innerText="Sending...";
+if(!message)return alert("पहले Message लिखें।");
 
 try{
-const convRef=db.collection("conversations").doc(activeConversationId);
-const msgRef=convRef.collection("messages");
+const conv=db.collection("conversations").doc(activeConversationId);
 
-await msgRef.add({
+await conv.collection("messages").add({
 senderId:currentUser.uid,
 senderName:userProfile.name||"User",
-text:textValue,
+text:message,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 
-await convRef.update({
-lastMessage:textValue,
+await conv.update({
+lastMessage:message,
 updatedAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 
 input.value="";
-status.innerText="Message sent.";
+document.getElementById("chatStatus").innerText="Message Sent.";
 
 }catch(error){
-status.innerText="Message नहीं भेजा जा सका: "+error.message;
+document.getElementById("chatStatus").innerText="Error: "+error.message;
 }
 }
 
 async function logout(){
-try{
-if(messageUnsubscribe){
-messageUnsubscribe();
-messageUnsubscribe=null;
-}
-
+if(messageUnsubscribe){messageUnsubscribe();messageUnsubscribe=null;}
 await auth.signOut();
-alert("Logout Successful");
-
-}catch(error){
-alert(error.message);
-}
-
 showHome();
 }
 
